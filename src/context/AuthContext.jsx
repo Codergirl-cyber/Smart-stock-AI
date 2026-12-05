@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useState, useEffect, useCallback, useRef } from 'react';
-import { supabase, isSupabaseConfigured, getAuthRedirectUrl } from '../supabase';
+import { supabase, isSupabaseConfigured, getAuthRedirectUrl, checkSupabaseConnectivity } from '../supabase';
 
 const debugEnabled = import.meta.env.VITE_SUPABASE_DEBUG === 'true';
 const authDebug = (...args) => {
@@ -10,6 +10,10 @@ const authDebug = (...args) => {
 };
 
 export const AuthContext = createContext(null);
+
+// Track refresh retries to avoid infinite loops when Supabase is unreachable
+const refreshRetryCount = { current: 0 };
+const MAX_REFRESH_RETRIES = 3;
 
 function formatAuthError(error) {
   const message =
@@ -70,9 +74,30 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(!supabase);
   const [error, setError] = useState(null);
   const [sessionValid, setSessionValid] = useState(true);
+  const [supabaseReachable, setSupabaseReachable] = useState(true);
 
   const initDone = useRef(false);
   const refreshIntervalRef = useRef(null);
+
+  // Check Supabase connectivity on startup (only once)
+  useEffect(() => {
+    if (!supabase || !isSupabaseConfigured) return;
+    let cancelled = false;
+
+    checkSupabaseConnectivity().then((result) => {
+      if (cancelled) return;
+      setSupabaseReachable(result.reachable);
+      if (!result.reachable) {
+        setError(result.error);
+        setSessionValid(false);
+        setInitializing(false);
+        initDone.current = true;
+        console.error('[Auth] Supabase unreachable:', result.error);
+      }
+    });
+
+    return () => { cancelled = true; };
+  }, []);
 
   // Validate session against Supabase servers
   const validateSession = useCallback(async () => {
@@ -164,17 +189,36 @@ export function AuthProvider({ children }) {
         authDebug('user signed in');
         setSessionValid(true);
         setError(null);
+        refreshRetryCount.current = 0;
       }
 
       if (event === 'SIGNED_OUT') {
         authDebug('user signed out');
         setSessionValid(false);
+        refreshRetryCount.current = 0;
       }
 
       if (event === 'TOKEN_REFRESHED') {
         authDebug('token refreshed successfully');
         setSessionValid(true);
         setError(null);
+        refreshRetryCount.current = 0;
+      }
+
+      // Detect refresh failure loop — stop retrying after MAX_RETRIES
+      if (event === 'TOKEN_REFRESH_ERROR' || event === 'ERROR') {
+        refreshRetryCount.current += 1;
+        authDebug('refresh error, retry', refreshRetryCount.current, 'of', MAX_REFRESH_RETRIES);
+        if (refreshRetryCount.current >= MAX_REFRESH_RETRIES) {
+          authDebug('max refresh retries reached, stopping retry loop');
+          // Suppress further auto-refresh attempts by resetting session
+          setSessionValid(false);
+          if (sessionData === null) {
+            setUser(null);
+            setSession(null);
+            setError('Cannot connect to Supabase. Your project may be paused. Please sign in again later.');
+          }
+        }
       }
 
       if (event === 'USER_UPDATED') {

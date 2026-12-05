@@ -56,7 +56,12 @@ function PublicOnlyRoute({ children }) {
 }
 
 export default function App() {
-  const { initializing, isConfigured } = useAuth();
+  const { initializing, isConfigured, error } = useAuth();
+
+  // If Supabase is configured but the server is unreachable, show the unreachable screen
+  if (isConfigured && error && error.includes('Cannot connect')) {
+    return <SupabaseConfigScreen />;
+  }
 
   if (!isConfigured) {
     return <SupabaseConfigScreen />;

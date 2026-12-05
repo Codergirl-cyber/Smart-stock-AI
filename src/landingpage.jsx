@@ -1,6 +1,8 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ChevronDown, Menu, X } from "lucide-react";
+import "./styles/Navbar.css";
 
 const theme = {
   bgPrimary: "var(--bg-primary)",
@@ -79,102 +81,401 @@ function Reveal({ children, delay = 0 }) {
   );
 }
 
-function Navbar({ scrolled, activeSection, onScrollTo }) {
-  const navigate = useNavigate();
+const megaMenuContent = {
+  product: {
+    columns: [
+      {
+        heading: "INVENTORY",
+        items: [
+          {
+            title: "Product catalog",
+            description: "Organize your products and keep important details in one place.",
+            section: "product",
+          },
+          {
+            title: "Stock tracking",
+            description: "Keep stock levels visible as your business grows.",
+            section: "product",
+          },
+        ],
+      },
+      {
+        heading: "ORDERS & CUSTOMERS",
+        items: [
+          {
+            title: "Order management",
+            description: "Track order status and keep each sale moving.",
+            section: "product",
+          },
+          {
+            title: "Customer activity",
+            description: "Review customer history and repeat purchases.",
+            section: "product",
+          },
+        ],
+      },
+      {
+        heading: "BUSINESS INSIGHTS",
+        items: [
+          {
+            title: "Sales overview",
+            description: "See activity and business health from one workspace.",
+            section: "pages",
+          },
+          {
+            title: "Transactions",
+            description: "Follow revenue movement and payment status.",
+            section: "pages",
+          },
+        ],
+      },
+    ],
+    quickLinks: [
+      {
+        heading: "EXPLORE",
+        items: [
+          { title: "Product overview", section: "product" },
+          { title: "App pages", section: "pages" },
+        ],
+      },
+      {
+        heading: "YOUR WORKSPACE",
+        items: [
+          { title: "Sign in", route: "/login" },
+          { title: "Get started", route: "/signup" },
+        ],
+      },
+    ],
+  },
+  workflow: {
+    columns: [
+      {
+        heading: "SET UP",
+        items: [
+          {
+            title: "Add your products",
+            description: "Build a catalog with the details you need to track stock.",
+            section: "workflow",
+          },
+        ],
+      },
+      {
+        heading: "KEEP THINGS MOVING",
+        items: [
+          {
+            title: "Log your orders",
+            description: "Record what sold, who bought it, and order progress.",
+            section: "workflow",
+          },
+        ],
+      },
+      {
+        heading: "REVIEW & GROW",
+        items: [
+          {
+            title: "Understand your business",
+            description: "Spot changes in stock, sales, and customer activity.",
+            section: "workflow",
+          },
+        ],
+      },
+    ],
+    quickLinks: [
+      {
+        heading: "EXPLORE",
+        items: [
+          { title: "See the workflow", section: "workflow" },
+          { title: "Product overview", section: "product" },
+        ],
+      },
+      {
+        heading: "YOUR WORKSPACE",
+        items: [
+          { title: "Sign in", route: "/login" },
+          { title: "Get started", route: "/signup" },
+        ],
+      },
+    ],
+  },
+};
 
-  const links = [
-    { id: "product", label: "Product" },
-    { id: "workflow", label: "Workflow" },
-    { id: "pages", label: "Pages" },
-  ];
+function Navbar({ onScrollTo }) {
+  const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState(null);
+  const navRef = useRef(null);
+  const triggerRefs = useRef({});
+  const mobileTriggerRefs = useRef({});
+  const closeTimer = useRef(null);
+
+  const clearCloseTimer = () => {
+    window.clearTimeout(closeTimer.current);
+  };
+
+  const scheduleClose = () => {
+    clearCloseTimer();
+    closeTimer.current = window.setTimeout(() => setActiveMenu(null), 150);
+  };
+
+  const closeActiveMenu = () => {
+    clearCloseTimer();
+    setActiveMenu(null);
+  };
+
+  useEffect(() => {
+    if (!activeMenu) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        (mobileTriggerRefs.current[activeMenu] ?? triggerRefs.current[activeMenu])?.focus();
+        window.clearTimeout(closeTimer.current);
+        setActiveMenu(null);
+      }
+    };
+    const handleOutsideClick = (event) => {
+      if (!navRef.current?.contains(event.target)) {
+        window.clearTimeout(closeTimer.current);
+        setActiveMenu(null);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("click", handleOutsideClick);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("click", handleOutsideClick);
+    };
+  }, [activeMenu]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const openOnHover = (menuId) => {
+    clearCloseTimer();
+    setActiveMenu(menuId);
+  };
+
+  const handleMenuItemClick = (event, item) => {
+    closeActiveMenu();
+    setMobileMenuOpen(false);
+    if (item.section) {
+      event.preventDefault();
+      onScrollTo?.(item.section);
+    } else if (item.route) {
+      event.preventDefault();
+      navigate(item.route);
+    }
+  };
+
+  const renderMobileLinks = () => (
+    <>
+      {["product", "workflow"].map((menuId) => (
+        <button
+          aria-controls="seller-navbar-mega-menu"
+          aria-expanded={activeMenu === menuId}
+          aria-haspopup="true"
+          className={`seller-navbar__link seller-navbar__mobile-menu-trigger${activeMenu === menuId ? " is-open" : ""}`}
+          id={`seller-navbar-mobile-${menuId}-trigger`}
+          key={menuId}
+          onClick={() =>
+            setActiveMenu((current) => (current === menuId ? null : menuId))
+          }
+          onMouseEnter={() => openOnHover(menuId)}
+          ref={(element) => {
+            mobileTriggerRefs.current[menuId] = element;
+          }}
+          type="button"
+        >
+          {menuId[0].toUpperCase() + menuId.slice(1)}
+          <ChevronDown
+            className="seller-navbar__chevron"
+            aria-hidden="true"
+          />
+        </button>
+      ))}
+      <a
+        className="seller-navbar__link seller-navbar__pages-link"
+        href="#pages"
+        onMouseEnter={closeActiveMenu}
+        onClick={(event) => {
+          event.preventDefault();
+          closeActiveMenu();
+          onScrollTo?.("pages");
+          setMobileMenuOpen(false);
+        }}
+      >
+        Pages
+      </a>
+    </>
+  );
+
+  const renderMenuSection = (section, className = "") => (
+    <section className={className} key={section.heading}>
+      <h2 className="seller-navbar__menu-heading">{section.heading}</h2>
+      <div>
+        {section.items.map((item) => (
+          <a
+            className="seller-navbar__menu-item"
+            href={item.section ? `#${item.section}` : item.route}
+            key={item.title}
+            onClick={(event) => handleMenuItemClick(event, item)}
+          >
+            <span className="seller-navbar__menu-title">{item.title}</span>
+            {item.description && (
+              <span className="seller-navbar__menu-description">{item.description}</span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 
   return (
-    <nav
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        background: scrolled ? "rgba(255,255,255,0.94)" : "rgba(17,24,39,0.18)",
-        backdropFilter: "saturate(180%) blur(18px)",
-        borderBottom: scrolled ? "1px solid rgba(15,23,42,0.08)" : "1px solid rgba(255,255,255,0.18)",
-        transition: "all 0.25s ease",
-      }}
+    <div
+      className="seller-navbar-shell"
+      ref={navRef}
+      onMouseEnter={clearCloseTimer}
+      onMouseLeave={scheduleClose}
     >
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={() => navigate("/")}>
-          <span style={{ fontWeight: 800, color: "#111827", fontSize: 18, letterSpacing: "-0.02em" }}>SellerSync</span>
-        </div>
-
-        <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
-          {links.map((link) => (
+      <nav className="seller-navbar" aria-label="Main navigation">
+      <div className="seller-navbar__inner">
+        <div className="seller-navbar__left">
+          <button
+            className="seller-navbar__brand"
+            type="button"
+            onMouseEnter={closeActiveMenu}
+            onClick={() => {
+              closeActiveMenu();
+              navigate("/");
+            }}
+          >
+            SellerSync
+          </button>
+          <div className="seller-navbar__links">
+            {["product", "workflow"].map((menuId) => (
+              <button
+                aria-controls="seller-navbar-mega-menu"
+                aria-expanded={activeMenu === menuId}
+                aria-haspopup="true"
+                className={`seller-navbar__menu-trigger${activeMenu === menuId ? " is-open" : ""}`}
+                id={`seller-navbar-${menuId}-trigger`}
+                key={menuId}
+                onClick={() =>
+                  setActiveMenu((current) => (current === menuId ? null : menuId))
+                }
+                onMouseEnter={() => openOnHover(menuId)}
+                ref={(element) => {
+                  triggerRefs.current[menuId] = element;
+                }}
+                type="button"
+              >
+                {menuId[0].toUpperCase() + menuId.slice(1)}
+                <ChevronDown
+                  className="seller-navbar__chevron"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
             <a
-              key={link.id}
-              href={`#${link.id}`}
+              className="seller-navbar__link seller-navbar__pages-link"
+              href="#pages"
+              onMouseEnter={closeActiveMenu}
               onClick={(event) => {
                 event.preventDefault();
-                onScrollTo?.(link.id);
-              }}
-              style={{
-                fontSize: 14,
-                fontWeight: activeSection === link.id ? 700 : 500,
-                color: activeSection === link.id ? "#111827" : "#6b7280",
-                textDecoration: "none",
+                closeActiveMenu();
+                onScrollTo?.("pages");
               }}
             >
-              {link.label}
+              Pages
             </a>
-          ))}
+          </div>
         </div>
 
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div className="seller-navbar__actions">
           <button
-            onClick={() => navigate("/login")}
-            style={{ border: "none", background: "transparent", color: scrolled ? "#374151" : "#f8fafc", fontWeight: 600, cursor: "pointer", padding: "8px 12px" }}
+            className="seller-navbar__signin"
+            type="button"
+            onMouseEnter={closeActiveMenu}
+            onClick={() => {
+              closeActiveMenu();
+              navigate("/login");
+            }}
           >
             Sign in
           </button>
-          <RippleButton
-            style={{ border: "none", borderRadius: 999, padding: "10px 16px", background: "linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%)", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-            onClick={() => navigate("/signup")}
+          <button
+            className="seller-navbar__cta"
+            type="button"
+            onMouseEnter={closeActiveMenu}
+            onClick={() => {
+              closeActiveMenu();
+              navigate("/signup");
+            }}
           >
             Get started
-          </RippleButton>
+          </button>
+          <button
+            className="seller-navbar__menu-toggle"
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
         </div>
       </div>
-    </nav>
+      <div
+        className={`seller-navbar__mega-menu${activeMenu ? " is-open" : ""}`}
+        id="seller-navbar-mega-menu"
+        onMouseEnter={clearCloseTimer}
+        role="region"
+        aria-hidden={!activeMenu}
+        aria-labelledby={
+          activeMenu
+            ? `seller-navbar-${mobileMenuOpen ? "mobile-" : ""}${activeMenu}-trigger`
+            : undefined
+        }
+      >
+        {activeMenu && (
+          <div className="seller-navbar__mega-menu-inner">
+            <div className="seller-navbar__mega-grid">
+              {megaMenuContent[activeMenu].columns.map((column) =>
+                renderMenuSection(column, "seller-navbar__mega-column")
+              )}
+              <aside className="seller-navbar__quick-links">
+                {megaMenuContent[activeMenu].quickLinks.map((section) =>
+                  renderMenuSection(section, "seller-navbar__quick-section")
+                )}
+              </aside>
+            </div>
+          </div>
+        )}
+      </div>
+      {mobileMenuOpen && (
+        <div className="seller-navbar__mobile-menu">
+          {renderMobileLinks()}
+          <button
+            className="seller-navbar__link seller-navbar__mobile-signin"
+            type="button"
+            onMouseEnter={closeActiveMenu}
+            onClick={() => {
+              closeActiveMenu();
+              setMobileMenuOpen(false);
+              navigate("/login");
+            }}
+          >
+            Sign in
+          </button>
+        </div>
+      )}
+      </nav>
+    </div>
   );
 }
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("product");
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll("section[data-nav]"));
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible && visible.target.dataset.nav) {
-          setActiveSection(visible.target.dataset.nav);
-        }
-      },
-      { threshold: [0.35, 0.5, 0.75] }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
 
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
@@ -240,7 +541,7 @@ export default function LandingPage() {
         ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
       `}</style>
 
-      <Navbar scrolled={scrolled} activeSection={activeSection} onScrollTo={scrollToSection} />
+      <Navbar onScrollTo={scrollToSection} />
 
       <section style={{ position: "relative", padding: "128px 24px 88px", overflow: "hidden", background: "linear-gradient(135deg, var(--bg-surface) 0%, var(--accent-soft) 45%, var(--bg-secondary) 100%)" }}>
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at top left, rgba(217, 106, 83, 0.14), transparent 36%)", pointerEvents: "none" }} />

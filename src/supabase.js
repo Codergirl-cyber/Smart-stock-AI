@@ -46,6 +46,59 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
+/**
+ * Check if the Supabase server is reachable.
+ * Returns an object with { reachable: boolean, error: string | null }
+ */
+export async function checkSupabaseConnectivity() {
+  if (!isSupabaseConfigured) {
+    return { reachable: false, error: 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local' };
+  }
+
+  // Try a simple fetch to the Supabase URL's auth endpoint
+  const healthUrl = `${supabaseUrl.replace(/\/+$/, '')}/auth/v1/health`;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch(healthUrl, {
+      method: 'HEAD',
+      signal: controller.signal,
+      mode: 'no-cors', // no-cors lets us detect DNS/network failures without CORS issues
+    });
+    clearTimeout(timeoutId);
+
+    // With no-cors, we can't read the response but success means reachable
+    authDebug('[Connectivity] Supabase server appears reachable');
+    return { reachable: true, error: null };
+  } catch (err) {
+    clearTimeout(timeoutId);
+
+    const message = err.message || String(err);
+    authDebug('[Connectivity] Supabase server unreachable:', message);
+
+    if (message.includes('Failed to fetch') || message.includes('NetworkError') || message.includes('abort')) {
+      return {
+        reachable: false,
+        error: `Cannot connect to Supabase at "${supabaseUrl}". This usually means the project is paused or deleted. Go to https://supabase.com/dashboard to restore your project.`,
+      };
+    }
+    if (message.includes('DNS') || message.includes('name not resolved') || message.includes('ENOTFOUND') || message.includes('ERR_NAME_NOT_RESOLVED')) {
+      return {
+        reachable: false,
+        error: `DNS lookup failed for "${supabaseUrl}". Your Supabase project may have been deleted or the URL is incorrect. Verify your project at https://supabase.com/dashboard.`,
+      };
+    }
+
+    return {
+      reachable: false,
+      error: `Network error connecting to Supabase: ${message}. Check your connection and ensure your Supabase project is active.`,
+    };
+  }
+}
+
+export { supabaseUrl as getSupabaseUrl };
+
 export async function getCurrentUser() {
   if (!supabase) return null;
   const { data: { user }, error } = await supabase.auth.getUser();
