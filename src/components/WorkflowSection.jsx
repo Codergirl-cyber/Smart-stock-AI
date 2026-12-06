@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { PackagePlus, ShoppingBag, Users, TrendingUp } from "lucide-react";
-import { GlowBackdrop, Reveal } from "./LandingUI";
+import { GlowBackdrop, Reveal, RevealHeading } from "./LandingUI";
 
 const WORKFLOW_STEPS = [
   {
@@ -71,11 +71,11 @@ export default function WorkflowSection() {
       <div className="landing-section__inner">
         <Reveal>
           <header className="landing-section__header landing-section__header--center">
-            <div className="landing-eyebrow">
-              <span className="landing-eyebrow__dot" aria-hidden="true" />
-              <span>HOW IT WORKS</span>
-            </div>
-            <h2 className="landing-h2">A simple flow for everyday operations</h2>
+            <RevealHeading
+              className="landing-h2"
+              text="A simple flow for everyday operations"
+              accent="everyday operations"
+            />
             <p className="landing-muted">
               From adding your first product to reviewing weekly revenue, SellerSync keeps every
               step connected.

@@ -178,17 +178,17 @@
 }
 
 .seller-navbar__cta:hover {
-  background: #7B3FF2;
-  color: #FFFFFF;
+  background: var(--accent, #D96A53);
+  color: var(--nav-bg);
 }
 
 .seller-navbar__cta:active {
-  background: #6A2FE0;
+  background: var(--accent, #D96A53);
   transform: scale(0.98);
 }
 
 .seller-navbar__cta:focus-visible {
-  outline: 2px solid #7B3FF2;
+  outline: 2px solid var(--accent, #D96A53);
   outline-offset: 2px;
 }
 

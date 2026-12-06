@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import {
   ArrowRight,
@@ -16,7 +16,7 @@ import {
   LandingButton,
   NoiseOverlay,
   Reveal,
-  Section,
+  RevealHeading,
 } from "./components/LandingUI";
 import "./styles/Navbar.css";
 import "./styles/LandingPage.css";
@@ -425,15 +425,6 @@ export default function LandingPage() {
     window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
-  const appPages = [
-    ["Dashboard", "Overview", "See orders, activity, and the current state of your store at a glance."],
-    ["Products", "Inventory", "Add, update, and manage your catalog and stock levels."],
-    ["Orders", "Fulfillment", "Track order progress and keep customer information connected to each sale."],
-    ["Customers", "Retention", "Review order history and customer activity over time."],
-    ["Transactions", "Revenue", "Monitor payments, revenue movement, and business activity."],
-    ["Settings", "Workspace", "Adjust your store profile and app preferences."],
-  ];
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="landing-page">
@@ -452,40 +443,14 @@ export default function LandingPage() {
 
           <WorkflowSection />
 
-          <Section
-            id="pages"
-            dataNav="pages"
-            eyebrow="INSIDE THE APP"
-            title="A clear workspace for the pages you actually use"
-            bordered
-          >
-            <div className="landing-grid landing-grid--3">
-              {appPages.map(([title, tag, description], index) => (
-                <Reveal key={title} delay={index * 0.04}>
-                  <article className="landing-card">
-                    <div className="landing-page-card__meta">
-                      <h3 className="landing-h3" style={{ marginBottom: 0 }}>
-                        {title}
-                      </h3>
-                      <span className="landing-page-card__tag">{tag}</span>
-                    </div>
-                    <p className="landing-muted landing-muted--sm">{description}</p>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </Section>
-
-          <InteractiveGrid id="get-started" dataNav="get-started">
+          <InteractiveGrid id="highlights" dataNav="highlights">
             <Reveal>
               <div className="landing-grid-cutout">
-                <div className="landing-eyebrow">
-                  <span className="landing-eyebrow__dot" aria-hidden="true" />
-                  <span>READY TO TRY IT?</span>
-                </div>
-                <h2 className="landing-h2">
-                  Start with the pages that matter most: products, orders, and customers.
-                </h2>
+                <RevealHeading
+                  className="landing-h2"
+                  text="Every product, order, and customer in sync — without spreadsheets."
+                  accent="without spreadsheets."
+                />
                 <p className="landing-muted" style={{ maxWidth: 580, margin: "0 auto" }}>
                   SellerSync keeps the experience focused on the work of running a store, not on
                   flashy extras that don’t help you ship the next order.
@@ -495,21 +460,156 @@ export default function LandingPage() {
                     Create your workspace
                     <ArrowRight size={16} aria-hidden="true" />
                   </LandingButton>
+                  <LandingButton variant="secondary" onClick={() => scrollToSection("workflow")}>
+                    See how it works
+                  </LandingButton>
+                </div>
+              </div>
+            </Reveal>
+          </InteractiveGrid>
+
+          <section
+            id="get-started"
+            data-nav="get-started"
+            className="landing-closing-cta"
+            aria-labelledby="landing-closing-cta-heading"
+          >
+            <div className="landing-closing-cta__glow" aria-hidden="true" />
+            <NoiseOverlay />
+
+            <Reveal>
+              <div className="landing-closing-cta__inner">
+                <RevealHeading
+                  id="landing-closing-cta-heading"
+                  className="landing-h2"
+                  text="Start managing your sales in one place"
+                  accent="one place"
+                />
+                <p className="landing-muted landing-closing-cta__desc">
+                  Set up your catalog, follow orders, and keep customer activity organized from a
+                  single workspace built for small sellers.
+                </p>
+                <div className="landing-closing-cta__actions">
+                  <LandingButton variant="primary" onClick={() => navigate("/signup")}>
+                    Start with SellerSync
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </LandingButton>
                   <LandingButton variant="secondary" onClick={() => navigate("/login")}>
                     Sign in
                   </LandingButton>
                 </div>
               </div>
             </Reveal>
-          </InteractiveGrid>
+          </section>
         </main>
 
         <footer className="landing-footer">
           <div className="landing-footer__inner">
-            <span className="landing-footer__brand">SellerSync</span>
-            <p className="landing-footer__note">
-              Built for small sellers who want clarity over complexity.
-            </p>
+            <div className="landing-footer__grid">
+              <div className="landing-footer__brand-col">
+                <Link
+                  to="/"
+                  className="landing-footer__logo-link"
+                  aria-label="SellerSync home"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
+                >
+                  <span className="landing-footer__wordmark">SellerSync</span>
+                </Link>
+                <p className="landing-footer__tagline">
+                  A calm, practical workspace for small sellers to manage products, orders,
+                  customers, and revenue.
+                </p>
+              </div>
+
+              <div className="landing-footer__col">
+                <h3 className="landing-footer__heading">Product</h3>
+                <ul className="landing-footer__list">
+                  <li>
+                    <a
+                      href="#product"
+                      className="landing-footer__link"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        scrollToSection("product");
+                      }}
+                    >
+                      Overview
+                    </a>
+                  </li>
+                  <li>
+                    <Link to="/dashboard" className="landing-footer__link">
+                      Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/products" className="landing-footer__link">
+                      Products
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="landing-footer__col">
+                <h3 className="landing-footer__heading">Workflow</h3>
+                <ul className="landing-footer__list">
+                  <li>
+                    <a
+                      href="#workflow"
+                      className="landing-footer__link"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        scrollToSection("workflow");
+                      }}
+                    >
+                      How it works
+                    </a>
+                  </li>
+                  <li>
+                    <Link to="/orders" className="landing-footer__link">
+                      Orders
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/customers" className="landing-footer__link">
+                      Customers
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/transactions" className="landing-footer__link">
+                      Transactions
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="landing-footer__col">
+                <h3 className="landing-footer__heading">Company</h3>
+                <ul className="landing-footer__list">
+                  <li>
+                    <Link to="/" className="landing-footer__link">
+                      Home
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/signup" className="landing-footer__link">
+                      Get started
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/login" className="landing-footer__link">
+                      Sign in
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="landing-footer__bottom">
+              <p className="landing-footer__note">
+                Built for small sellers who want clarity over complexity.
+              </p>
+              <p className="landing-footer__note">SellerSync Workspace</p>
+            </div>
           </div>
         </footer>
       </div>

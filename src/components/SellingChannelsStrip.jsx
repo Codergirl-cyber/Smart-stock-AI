@@ -17,7 +17,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { LandingButton, NoiseOverlay, Reveal } from "./LandingUI";
+import { LandingButton, NoiseOverlay, Reveal, RevealHeading } from "./LandingUI";
 
 const ROW_ONE_TILES = [
   { label: "WhatsApp", Icon: MessageCircle },
@@ -86,13 +86,12 @@ export default function SellingChannelsStrip({ onGetStarted }) {
 
       <div className="landing-channels__inner">
         <Reveal className="landing-channels__copy">
-          <div className="landing-eyebrow">
-            <span className="landing-eyebrow__dot" aria-hidden="true" />
-            <span>CONNECTED WORKFLOWS</span>
-          </div>
-          <h2 id="landing-channels-heading" className="landing-h2">
-            Works with the way you already sell
-          </h2>
+          <RevealHeading
+            id="landing-channels-heading"
+            className="landing-h2"
+            text="Works with the way you already sell"
+            accent="you already sell"
+          />
           <p className="landing-muted">
             Keep taking orders in DMs, accepting instant payments, shipping with your preferred
             couriers, and tracking sheets—SellerSync brings every piece into one dark, focused

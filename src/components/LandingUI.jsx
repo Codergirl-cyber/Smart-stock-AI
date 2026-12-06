@@ -1,6 +1,73 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
+export function Accent({ children }) {
+  return <span className="landing-accent">{children}</span>;
+}
+
+export function RevealHeading({
+  as: Heading = "h2",
+  text,
+  accent = "",
+  className = "",
+  ...props
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const words = text.split(/\s+/);
+  const accentWords = accent ? accent.split(/\s+/).length : 0;
+  const accentStart = words.length - accentWords;
+
+  const renderWord = (word, index) => {
+    if (prefersReducedMotion) {
+      return (
+        <span className="landing-heading-reveal__word" key={`${word}-${index}`}>
+          {word}
+        </span>
+      );
+    }
+
+    return (
+      <motion.span
+        className="landing-heading-reveal__word"
+        initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
+        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        viewport={{ once: true, amount: 0.65 }}
+        transition={{ duration: 0.42, delay: index * 0.045, ease: [0.16, 1, 0.3, 1] }}
+        key={`${word}-${index}`}
+      >
+        {word}
+      </motion.span>
+    );
+  };
+
+  const prefix = words.slice(0, accentStart).map(renderWord);
+  const suffix = words.slice(accentStart).map((word, index) =>
+    renderWord(word, accentStart + index)
+  );
+
+  return (
+    <Heading className={`landing-heading-reveal${className ? ` ${className}` : ""}`} {...props}>
+      {prefix.map((word, index) => (
+        <span key={`prefix-${index}`}>
+          {index > 0 ? " " : ""}
+          {word}
+        </span>
+      ))}
+      {suffix.length > 0 && (
+        <Accent>
+          {prefix.length > 0 ? " " : ""}
+          {suffix.map((word, index) => (
+            <span key={`accent-${index}`}>
+              {index > 0 ? " " : ""}
+              {word}
+            </span>
+          ))}
+        </Accent>
+      )}
+    </Heading>
+  );
+}
+
 /**
  * Reusable lightweight SVG film-grain noise overlay.
  */
@@ -50,13 +117,13 @@ export function Reveal({ children, delay = 0, className = "" }) {
 
 /**
  * Shared Section wrapper with consistent max-width, vertical padding,
- * optional eyebrow label, tight display headline, and muted description.
+ * display headline, and muted description.
  */
 export function Section({
   id,
   dataNav,
-  eyebrow,
   title,
+  titleAccent = "",
   description,
   align = "center",
   bordered = false,
@@ -80,16 +147,16 @@ export function Section({
     >
       {glow && <GlowBackdrop variant="section" />}
       <div className="landing-section__inner">
-        {(eyebrow || title || description) && (
+        {(title || description) && (
           <Reveal>
             <header className={`landing-section__header landing-section__header--${align}`}>
-              {eyebrow && (
-                <div className="landing-eyebrow">
-                  <span className="landing-eyebrow__dot" aria-hidden="true" />
-                  <span>{eyebrow}</span>
-                </div>
+              {title && (
+                <RevealHeading
+                  className="landing-h2"
+                  text={title}
+                  accent={titleAccent}
+                />
               )}
-              {title && <h2 className="landing-h2">{title}</h2>}
               {description && <p className="landing-muted">{description}</p>}
             </header>
           </Reveal>

@@ -368,11 +368,14 @@ export default function InteractiveGrid({
 
     const handleMotionChange = (event) => {
       prefersReducedMotion = event.matches;
+      if (!isInitialized) return;
       if (prefersReducedMotion) {
         stopLoop();
+        unbindScroll();
         intensities.fill(0);
         draw(0.5);
       } else if (isInView) {
+        bindScroll();
         scrollDirty = true;
         scheduleRender();
       }
@@ -386,43 +389,69 @@ export default function InteractiveGrid({
       }
     };
 
+    let isInitialized = false;
+    let scrollBound = false;
+
     const resizeObserver = new ResizeObserver(() => {
+      if (!isInitialized) return;
       resizeCanvas();
     });
-    resizeObserver.observe(container);
+
+    const bindScroll = () => {
+      if (!scrollBound) {
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        scrollBound = true;
+      }
+    };
+
+    const unbindScroll = () => {
+      if (scrollBound) {
+        window.removeEventListener("scroll", handleScroll);
+        scrollBound = false;
+      }
+    };
+
+    const initCanvas = () => {
+      if (isInitialized) return;
+      isInitialized = true;
+      resizeCanvas();
+      resizeObserver.observe(container);
+      container.addEventListener("pointermove", handlePointerMove);
+      container.addEventListener("pointerleave", handlePointerLeave);
+    };
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         isInView = Boolean(entry?.isIntersecting);
         if (isInView) {
+          if (!isInitialized) {
+            initCanvas();
+          }
           if (prefersReducedMotion) {
             draw(0.5);
           } else {
+            bindScroll();
             scrollDirty = true;
             scheduleRender();
           }
         } else {
           stopLoop();
+          unbindScroll();
         }
       },
-      { threshold: 0 }
+      { rootMargin: "220px 0px", threshold: 0 }
     );
     intersectionObserver.observe(container);
 
-    resizeCanvas();
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    container.addEventListener("pointermove", handlePointerMove);
-    container.addEventListener("pointerleave", handlePointerLeave);
     reducedMotionMq.addEventListener("change", handleMotionChange);
     coarsePointerMq.addEventListener("change", handlePointerCapChange);
 
     return () => {
       stopLoop();
+      unbindScroll();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      window.removeEventListener("scroll", handleScroll);
       container.removeEventListener("pointermove", handlePointerMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
       reducedMotionMq.removeEventListener("change", handleMotionChange);

@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { AlertTriangle, ArrowRight, ShoppingBag, TrendingUp } from "lucide-react";
-import { GlowBackdrop, LandingButton, NoiseOverlay } from "./LandingUI";
+import {
+  GlowBackdrop,
+  LandingButton,
+  NoiseOverlay,
+  RevealHeading,
+} from "./LandingUI";
 
 const MOCK_ORDERS = [
   {
@@ -116,9 +121,12 @@ export default function LandingHero({ onStart, onSignIn }) {
               </span>
             </div>
 
-            <h1 className="landing-h1">
-              Keep products, orders, customers, and revenue in one place.
-            </h1>
+            <RevealHeading
+              as="h1"
+              className="landing-h1"
+              text="Keep products, orders, customers, and revenue in one place."
+              accent="revenue in one place."
+            />
 
             <p className="landing-lead">
               SellerSync gives small sellers a clear way to manage inventory, follow orders, review
@@ -276,7 +284,9 @@ export default function LandingHero({ onStart, onSignIn }) {
                     <AlertTriangle size={13} aria-hidden="true" />
                   </span>
                   <span className="landing-float-card__label">Stock low</span>
-                  <span className="landing-float-card__time">SKU-014</span>
+                  <span className="landing-float-card__time landing-float-card__time--mono">
+                    SKU-014
+                  </span>
                 </div>
                 <div className="landing-float-card__title">Linen Wrap Dress · 3 left</div>
                 <div className="landing-float-card__sub">Below 5-unit threshold</div>

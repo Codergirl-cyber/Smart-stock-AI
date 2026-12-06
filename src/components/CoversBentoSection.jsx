@@ -66,7 +66,7 @@ function BentoCard({ title, description, Icon, spanClass, children }) {
 }
 
 /**
- * "WHAT SELLERSYNC COVERS" bento grid with mixed card sizes, code-built visuals,
+ * Feature bento grid with mixed card sizes, code-built visuals,
  * and cursor-following accent glow via CSS variables.
  */
 export default function CoversBentoSection() {
@@ -74,13 +74,13 @@ export default function CoversBentoSection() {
     <Section
       id="product"
       dataNav="product"
-      eyebrow="WHAT SELLERSYNC COVERS"
       title="Built for the core day-to-day of running a small store"
+      titleAccent="a small store"
       description="This is a focused operations dashboard for managing products, orders, customers, and revenue, with AI-assisted guidance where it adds value."
       bordered
     >
       <Reveal>
-        <div className="landing-bento">
+        <div id="pages" className="landing-bento">
           {/* Card 1: Dashboard (wide bento feature) */}
           <BentoCard
             title="Dashboard"
