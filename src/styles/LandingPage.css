@@ -44,6 +44,7 @@
   --landing-accent-hover: var(--highlight);
   --landing-plum: var(--secondary);
   --landing-plum-deep: color-mix(in oklch, var(--secondary) 50%, var(--bg-dark));
+  --landing-section-edge: color-mix(in srgb, var(--landing-plum) 38%, var(--landing-bg));
   --landing-grid-line: color-mix(in oklch, var(--text) 5%, transparent);
   --landing-grid-major-line: color-mix(in oklch, var(--text) 14%, transparent);
   --landing-grid-mask: radial-gradient(ellipse 48% 48% at 50% 50%, #000 0%, transparent 75%);
@@ -270,16 +271,17 @@
   border-top: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--landing-plum) 8%, var(--landing-bg)) 0%,
-    var(--landing-bg) 48%
+    var(--landing-bg) 0%,
+    color-mix(in srgb, var(--landing-plum) 8%, var(--landing-bg)) 36%,
+    var(--landing-section-edge) 100%
   );
 }
 
 .landing-section--surface {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--landing-surface) 35%, var(--landing-bg)) 0%,
-    color-mix(in srgb, var(--landing-plum) 5%, var(--landing-bg)) 52%,
+    var(--landing-section-edge) 0%,
+    color-mix(in srgb, var(--landing-plum) 16%, var(--landing-bg)) 52%,
     var(--landing-bg) 100%
   );
 }
@@ -1235,7 +1237,7 @@
       color-mix(in srgb, var(--landing-plum) 44%, transparent) 46%,
       transparent 78%
     );
-  background-color: color-mix(in srgb, var(--landing-plum) 38%, var(--landing-bg));
+  background-color: var(--landing-section-edge);
 }
 
 .landing-channels__inner {
