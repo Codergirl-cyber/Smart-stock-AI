@@ -698,26 +698,3 @@ textarea:focus {
     transform: translate3d(28px, -34px, 0) rotate(-12deg) scale(1.035);
   }
 }
-
-.landing-page {
-  background: var(--landing-bg);
-  color: var(--landing-text);
-  min-height: 100vh;
-  overflow-x: hidden;
-  position: relative;
-}
-
-[data-theme="light"] .landing-page {
-  --landing-bg: #FAFAF7;
-  --landing-surface: #ffffff;
-  --landing-surface-soft: #f8f7f3;
-  --landing-panel: #ffffff;
-  --landing-border: rgba(17, 17, 17, 0.08);
-  --landing-shadow: 0 24px 72px rgba(17, 17, 17, 0.08);
-  --landing-card-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
-  --landing-text: #111111;
-  --landing-text-secondary: #666666;
-  --landing-accent-glow: rgba(133, 180, 115, 0.16);
-  --landing-glow: rgba(181, 206, 122, 0.15);
-  --landing-panel-soft: rgba(255, 255, 255, 0.72);
-}

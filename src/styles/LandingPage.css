@@ -1,0 +1,1316 @@
+/* ==========================================================================
+   SellerSync Homepage — Render-Inspired Dark Theme
+   Scoped strictly to .landing-page so dashboard, auth, and other routes
+   continue using their existing light/dark ThemeContext styles.
+   ========================================================================== */
+
+.landing-page {
+  /* Core Surfaces & Borders */
+  --landing-bg: #0B0B0C;
+  --landing-surface: #141416;
+  --landing-surface-elevated: #1B1B1F;
+  --landing-surface-glass: rgba(20, 20, 22, 0.78);
+  --landing-border: rgba(255, 255, 255, 0.09);
+  --landing-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Typography Colors */
+  --landing-text: #F5F1EB;
+  --landing-text-muted: #A9A096;
+  --landing-text-subtle: #857D74;
+
+  /* Brand Accent (reuses existing SellerSync terracotta) + Secondary Deep Plum */
+  --landing-accent: var(--accent, #D96A53);
+  --landing-accent-hover: var(--accent-hover, #C5563F);
+  --landing-plum: #3D1E42;
+  --landing-plum-deep: #1E1B2E;
+
+  /* Reusable Glow Gradients (terracotta -> plum -> transparent) */
+  --landing-glow-gradient: radial-gradient(
+    ellipse 76% 58% at 50% 0%,
+    color-mix(in srgb, var(--landing-accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--landing-plum) 46%, transparent) 44%,
+    transparent 76%
+  );
+  --landing-glow-radial: radial-gradient(
+    circle at 24% 22%,
+    color-mix(in srgb, var(--landing-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--landing-plum) 38%, transparent) 46%,
+    transparent 74%
+  );
+
+  /* Reusable Film-Grain Noise Overlay (lightweight inline SVG) */
+  --landing-noise-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+
+  /* Shadows */
+  --landing-shadow-card: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --landing-shadow-accent: 0 12px 30px color-mix(in srgb, var(--landing-accent) 28%, transparent);
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--landing-bg);
+  color: var(--landing-text);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Reusable Film-Grain Noise Overlay */
+.landing-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--landing-noise-svg);
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+.landing-grain--page {
+  position: fixed;
+  z-index: 2;
+  opacity: 0.035;
+}
+
+/* Reusable Glow Gradient Layers */
+.landing-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--landing-glow-gradient);
+}
+
+.landing-glow--hero {
+  top: -80px;
+  height: 640px;
+  background:
+    radial-gradient(
+      ellipse 62% 55% at 22% 18%,
+      color-mix(in srgb, var(--landing-accent) 22%, transparent) 0%,
+      color-mix(in srgb, var(--landing-plum) 42%, transparent) 44%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 52% 48% at 78% 12%,
+      color-mix(in srgb, var(--landing-plum) 48%, transparent) 0%,
+      color-mix(in srgb, var(--landing-accent) 12%, transparent) 45%,
+      transparent 75%
+    );
+}
+
+.landing-glow--section {
+  opacity: 0.72;
+}
+
+.landing-glow--card {
+  background: var(--landing-glow-radial);
+  opacity: 0.9;
+}
+
+/* Subtle Architectural Grid Overlay (Render-inspired) */
+.landing-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+/* ==========================================================================
+   Typography Primitives
+   ========================================================================== */
+
+.landing-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--landing-accent);
+  margin-bottom: 14px;
+}
+
+.landing-eyebrow__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--landing-accent);
+  box-shadow: 0 0 10px var(--landing-accent);
+  flex-shrink: 0;
+}
+
+.landing-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 62px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  color: var(--landing-text);
+  margin-bottom: 20px;
+}
+
+.landing-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.034em;
+  color: var(--landing-text);
+  margin-bottom: 14px;
+}
+
+.landing-h3 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
+  color: var(--landing-text);
+  margin-bottom: 8px;
+}
+
+.landing-lead {
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.75vw, 19px);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--landing-text-muted);
+  max-width: 600px;
+}
+
+.landing-muted {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.68;
+  color: var(--landing-text-muted);
+}
+
+.landing-muted--sm {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   Shared Section Wrapper
+   ========================================================================== */
+
+.landing-section {
+  position: relative;
+  padding: clamp(68px, 8vw, 108px) 24px;
+  overflow: hidden;
+}
+
+.landing-section--bordered {
+  border-top: 1px solid var(--landing-border);
+}
+
+.landing-section--surface {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--landing-surface) 55%, var(--landing-bg)) 0%,
+    var(--landing-bg) 100%
+  );
+}
+
+.landing-section__inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.landing-section__header {
+  margin-bottom: 44px;
+}
+
+.landing-section__header--center {
+  text-align: center;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.landing-section__header--center .landing-lead,
+.landing-section__header--center .landing-muted {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.landing-section__header--left {
+  text-align: left;
+  max-width: 680px;
+}
+
+/* ==========================================================================
+   Button Variants (Primary: white/black, Secondary: dark/border, Accent: terracotta)
+   ========================================================================== */
+
+.landing-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 160ms ease;
+}
+
+.landing-btn:focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 3px;
+}
+
+/* Primary: White background, near-black text */
+.landing-btn--primary {
+  background: #FFFFFF;
+  color: #0B0B0C;
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.08);
+}
+
+.landing-btn--primary:hover {
+  background: #EAE6DF;
+  border-color: #EAE6DF;
+  transform: translateY(-1px);
+}
+
+/* Secondary: Dark surface with subtle white border */
+.landing-btn--secondary {
+  background: var(--landing-surface);
+  color: var(--landing-text);
+  border: 1px solid var(--landing-border-strong);
+}
+
+.landing-btn--secondary:hover {
+  background: var(--landing-surface-elevated);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Accent: Existing SellerSync Terracotta button */
+.landing-btn--accent {
+  background: linear-gradient(135deg, var(--landing-accent) 0%, var(--landing-accent-hover) 100%);
+  color: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--landing-accent) 70%, #FFFFFF 30%);
+  box-shadow: var(--landing-shadow-accent);
+}
+
+.landing-btn--accent:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--landing-accent) 36%, transparent);
+  transform: translateY(-1px);
+}
+
+.landing-btn:active {
+  transform: scale(0.98);
+}
+
+.landing-btn__ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Sticky Hero Track & Scroll-Linked Hero Section
+   ========================================================================== */
+
+.landing-hero-track {
+  position: relative;
+  min-height: 160vh;
+}
+
+.landing-hero-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 96px 24px 56px;
+  overflow: clip;
+}
+
+.landing-hero__inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 52px;
+  align-items: center;
+}
+
+.landing-hero__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.landing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border);
+  margin-bottom: 22px;
+}
+
+.landing-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--landing-accent);
+  box-shadow: 0 0 12px var(--landing-accent);
+  flex-shrink: 0;
+}
+
+.landing-badge__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--landing-text);
+  letter-spacing: -0.01em;
+}
+
+.landing-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+/* ==========================================================================
+   Hero Mini Product Mockup & Floating Parallax Cards
+   ========================================================================== */
+
+.landing-mockup-stage {
+  position: relative;
+  padding: 18px 18px 26px 14px;
+}
+
+.landing-mockup-window {
+  position: relative;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border-strong);
+  border-radius: 20px;
+  box-shadow: var(--landing-shadow-card);
+  overflow: hidden;
+}
+
+.landing-preview__top-border {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--landing-accent) 70%, transparent),
+    color-mix(in srgb, var(--landing-plum) 80%, transparent),
+    transparent
+  );
+}
+
+.landing-mockup-window__inner {
+  position: relative;
+  z-index: 2;
+  padding: 16px 18px 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.landing-mockup-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--landing-border);
+}
+
+.landing-mockup-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.landing-mockup-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.landing-mockup-dot--close {
+  background: rgba(217, 106, 83, 0.72);
+}
+
+.landing-mockup-dot--min {
+  background: rgba(223, 171, 92, 0.65);
+}
+
+.landing-mockup-dot--max {
+  background: rgba(108, 166, 124, 0.65);
+}
+
+.landing-mockup-chrome__title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--landing-text);
+  letter-spacing: -0.01em;
+}
+
+.landing-preview__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--landing-text-muted);
+}
+
+.landing-preview__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--landing-accent);
+  box-shadow: 0 0 8px var(--landing-accent);
+}
+
+/* Revenue + Sparkline */
+.landing-mockup-revenue {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(11, 11, 12, 0.72);
+  border: 1px solid var(--landing-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.landing-mockup-revenue__label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--landing-text-muted);
+  margin-bottom: 4px;
+}
+
+.landing-mockup-revenue__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.landing-mockup-revenue__value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--landing-text);
+}
+
+.landing-mockup-revenue__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #8CD19D;
+  background: rgba(108, 166, 124, 0.14);
+  border: 1px solid rgba(108, 166, 124, 0.28);
+}
+
+.landing-mockup-sparkline {
+  width: 144px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+/* Orders List + Status Chips */
+.landing-mockup-orders {
+  background: rgba(11, 11, 12, 0.72);
+  border: 1px solid var(--landing-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.landing-mockup-orders__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--landing-text-subtle);
+  margin-bottom: 10px;
+}
+
+.landing-mockup-orders__list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.landing-mockup-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.landing-mockup-order-row__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.landing-mockup-order-row__id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--landing-text-muted);
+  flex-shrink: 0;
+}
+
+.landing-mockup-order-row__meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--landing-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landing-mockup-order-row__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.landing-mockup-order-row__amount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--landing-text);
+}
+
+.landing-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.landing-status-chip--pending {
+  color: #F0C475;
+  background: rgba(223, 171, 92, 0.14);
+  border: 1px solid rgba(223, 171, 92, 0.3);
+}
+
+.landing-status-chip--shipped {
+  color: #9EC0F2;
+  background: rgba(142, 180, 234, 0.14);
+  border: 1px solid rgba(142, 180, 234, 0.3);
+}
+
+.landing-status-chip--delivered {
+  color: #8CD19D;
+  background: rgba(108, 166, 124, 0.14);
+  border: 1px solid rgba(108, 166, 124, 0.3);
+}
+
+/* Low-Stock Alert Strip */
+.landing-mockup-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--landing-accent) 12%, rgba(20, 20, 22, 0.9));
+  border: 1px solid color-mix(in srgb, var(--landing-accent) 32%, transparent);
+}
+
+.landing-mockup-alert__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.landing-mockup-alert__icon {
+  color: var(--landing-accent);
+  flex-shrink: 0;
+}
+
+.landing-mockup-alert__text {
+  font-size: 12px;
+  color: var(--landing-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landing-mockup-alert__text strong {
+  font-weight: 600;
+  color: var(--landing-text);
+}
+
+.landing-mockup-alert__tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--landing-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+/* 2 Floating Parallax Cards */
+.landing-mockup-floats {
+  pointer-events: none;
+}
+
+.landing-float-card {
+  position: absolute;
+  z-index: 4;
+  width: 224px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(22, 22, 26, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--landing-border-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+}
+
+.landing-float-card--order {
+  top: -10px;
+  right: -8px;
+}
+
+.landing-float-card--stock {
+  bottom: -6px;
+  left: -12px;
+}
+
+.landing-float-card__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.landing-float-card__icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.landing-float-card__icon--accent {
+  background: color-mix(in srgb, var(--landing-accent) 18%, transparent);
+  color: var(--landing-accent);
+}
+
+.landing-float-card__icon--warn {
+  background: rgba(223, 171, 92, 0.16);
+  color: #F0C475;
+}
+
+.landing-float-card__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--landing-text);
+}
+
+.landing-float-card__time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--landing-text-muted);
+}
+
+.landing-float-card__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--landing-text);
+  margin-bottom: 2px;
+}
+
+.landing-float-card__sub {
+  font-size: 11.5px;
+  color: var(--landing-text-muted);
+}
+
+/* ==========================================================================
+   Cards & Grids (Features, Workflow, Pages)
+   ========================================================================== */
+
+.landing-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.landing-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.landing-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.landing-card {
+  position: relative;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border);
+  border-radius: 18px;
+  padding: 24px;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+
+.landing-card:hover {
+  border-color: var(--landing-border-strong);
+  background: var(--landing-surface-elevated);
+}
+
+.landing-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--landing-accent) 14%, var(--landing-bg));
+  border: 1px solid color-mix(in srgb, var(--landing-accent) 28%, transparent);
+  color: var(--landing-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.landing-step__num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--landing-accent);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--landing-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--landing-accent) 25%, transparent);
+  margin-bottom: 14px;
+}
+
+.landing-page-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.landing-page-card__tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--landing-text-subtle);
+}
+
+/* ==========================================================================
+   Final CTA Panel & Footer
+   ========================================================================== */
+
+.landing-cta-panel {
+  position: relative;
+  max-width: 840px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border);
+  border-radius: 24px;
+  padding: clamp(36px, 5vw, 56px) clamp(24px, 4vw, 48px);
+  box-shadow: var(--landing-shadow-card);
+  overflow: hidden;
+}
+
+.landing-cta-panel__content {
+  position: relative;
+  z-index: 2;
+}
+
+.landing-cta-panel__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+/* ==========================================================================
+   Interactive Canvas Grid Section (Folk-Inspired Cutout)
+   ========================================================================== */
+
+.landing-interactive-grid {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--landing-border);
+  background: var(--landing-bg);
+  overflow: hidden;
+  padding: clamp(80px, 10vw, 128px) 24px;
+}
+
+.landing-interactive-grid__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.landing-interactive-grid__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    var(--landing-bg) 0%,
+    transparent 16%,
+    transparent 84%,
+    var(--landing-bg) 100%
+  );
+}
+
+.landing-interactive-grid__content {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+.landing-grid-cutout {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  text-align: center;
+  background: var(--landing-bg);
+  border: 1px solid var(--landing-border-strong);
+  border-radius: 22px;
+  padding: clamp(34px, 5vw, 52px) clamp(24px, 4.5vw, 48px);
+  box-shadow:
+    0 0 0 8px var(--landing-bg),
+    0 28px 72px rgba(0, 0, 0, 0.72);
+}
+
+.landing-grid-cutout__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+/* ==========================================================================
+   Connected Selling Channels Strip (Render-Inspired Marquee)
+   ========================================================================== */
+
+.landing-channels {
+  position: relative;
+  border-top: 1px solid var(--landing-border);
+  background: var(--landing-bg);
+  padding: clamp(72px, 8.5vw, 112px) 24px;
+  overflow: hidden;
+}
+
+.landing-channels__wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 70% 85% at 18% 50%,
+      color-mix(in srgb, var(--landing-plum) 64%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 80% at 82% 48%,
+      color-mix(in srgb, var(--landing-accent) 22%, transparent) 0%,
+      color-mix(in srgb, var(--landing-plum) 44%, transparent) 46%,
+      transparent 78%
+    );
+}
+
+.landing-channels__inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.landing-channels__copy {
+  min-width: 0;
+}
+
+.landing-channels__cta {
+  margin-top: 26px;
+}
+
+.landing-channels__marquees {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.landing-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+}
+
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.landing-marquee-track--ltr {
+  animation: ss-marquee-ltr 40s linear infinite;
+}
+
+.landing-marquee-track--rtl {
+  animation: ss-marquee-rtl 55s linear infinite;
+}
+
+@media (hover: hover) {
+  .landing-marquee-viewport:hover .landing-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.landing-marquee-group {
+  display: flex;
+  gap: 14px;
+  padding-right: 14px;
+  flex-shrink: 0;
+}
+
+.landing-marquee-tile {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--landing-surface);
+  border: 1px solid var(--landing-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.landing-marquee-tile:hover {
+  border-color: var(--landing-border-strong);
+  background: var(--landing-surface-elevated);
+}
+
+.landing-marquee-tile__icon {
+  color: var(--landing-text);
+  flex-shrink: 0;
+}
+
+.landing-marquee-tile__label {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--landing-text-muted);
+  text-align: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes ss-marquee-ltr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes ss-marquee-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-footer {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid var(--landing-border);
+  background: var(--landing-bg);
+  padding: 32px 24px 44px;
+}
+
+.landing-footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.landing-footer__brand {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--landing-text);
+  letter-spacing: -0.02em;
+}
+
+.landing-footer__note {
+  font-size: 13px;
+  color: var(--landing-text-muted);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet, Mobile & Short Viewports)
+   ========================================================================== */
+
+@media (max-width: 1024px), (max-height: 619px) {
+  .landing-hero-track {
+    min-height: auto;
+  }
+
+  .landing-hero-sticky {
+    position: relative;
+    min-height: auto;
+    padding: 112px 24px 68px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .landing-hero__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .landing-channels__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .landing-mockup-stage {
+    padding: 0;
+  }
+
+  .landing-mockup-floats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .landing-float-card {
+    position: static;
+    width: 100%;
+  }
+
+  .landing-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero-sticky {
+    padding: 104px 20px 56px;
+  }
+
+  .landing-section {
+    padding: 56px 20px;
+  }
+
+  .landing-channels {
+    padding: 56px 20px;
+  }
+
+  .landing-interactive-grid {
+    padding: 64px 20px;
+  }
+
+  .landing-section__header {
+    margin-bottom: 32px;
+  }
+
+  .landing-mockup-revenue {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .landing-mockup-sparkline {
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .landing-mockup-order-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .landing-mockup-order-row__right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .landing-mockup-floats,
+  .landing-grid--2,
+  .landing-grid--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero__actions,
+  .landing-cta-panel__actions,
+  .landing-grid-cutout__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .landing-btn {
+    width: 100%;
+  }
+
+  .landing-footer {
+    padding: 28px 20px 36px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-track {
+    min-height: auto;
+  }
+
+  .landing-hero-sticky {
+    position: relative;
+    min-height: auto;
+    padding: 116px 24px 72px;
+  }
+
+  .landing-marquee-viewport {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .landing-marquee-track {
+    width: 100%;
+    animation: none;
+    transform: none;
+  }
+
+  .landing-marquee-group {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .landing-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .landing-btn,
+  .landing-card,
+  .landing-marquee-tile {
+    transition: none;
+  }
+
+  .landing-btn--primary:hover,
+  .landing-btn--secondary:hover,
+  .landing-btn--accent:hover,
+  .landing-btn:active {
+    transform: none;
+  }
+}
