@@ -5,31 +5,50 @@
    ========================================================================== */
 
 .landing-page {
-  --font-heading: "Bricolage Grotesque", Arial, sans-serif;
-  --font-accent: "Instrument Serif", Georgia, serif;
-  --font-body: "Geist", Arial, sans-serif;
-  --font-mono: "Geist Mono", "Courier New", monospace;
+  --font-heading: "Familjen Grotesk", "Plus Jakarta Sans", var(--font-body);
+  --font-accent: "Epilogue", "Familjen Grotesk", var(--font-body);
+  --font-body: "Onest", "Inter";
+  --font-mono: "Martian Mono", "Courier New", monospace;
+  --font-ui: "Figtree", var(--font-body);
+
+  --bg-dark: oklch(0.1 0.025 83);
+  --bg: oklch(0.15 0.025 83);
+  --bg-light: oklch(0.2 0.025 83);
+  --text: oklch(0.96 0.05 83);
+  --text-muted: oklch(0.76 0.05 83);
+  --highlight: oklch(0.5 0.05 83);
+  --border: oklch(0.4 0.05 83);
+  --border-muted: oklch(0.3 0.05 83);
+  --primary: oklch(0.76 0.1 83);
+  --secondary: oklch(0.76 0.1 263);
+  --danger: oklch(0.7 0.05 30);
+  --warning: oklch(0.7 0.05 100);
+  --success: oklch(0.7 0.05 160);
+  --info: oklch(0.7 0.05 260);
 
   /* Core Surfaces & Borders */
-  --landing-bg: #0B0B0C;
-  --landing-surface: #141416;
-  --landing-surface-elevated: #1B1B1F;
-  --landing-surface-glass: rgba(20, 20, 22, 0.78);
-  --landing-border: rgba(255, 255, 255, 0.09);
-  --landing-border-strong: rgba(255, 255, 255, 0.16);
+  --landing-bg: var(--bg-dark);
+  --landing-surface: var(--bg);
+  --landing-surface-elevated: var(--bg-light);
+  --landing-surface-glass: color-mix(in oklch, var(--bg) 78%, transparent);
+  --landing-border: var(--border-muted);
+  --landing-border-strong: var(--border);
 
   /* Typography Colors */
-  --landing-text: #F5F1EB;
-  --landing-text-muted: #A9A096;
-  --landing-text-subtle: #968D84;
+  --landing-text: var(--text);
+  --landing-text-muted: var(--text-muted);
+  --landing-text-subtle: var(--text-muted);
 
-  /* Brand Accent (reuses existing SellerSync terracotta) + Secondary Deep Plum */
-  --landing-accent: var(--accent, #D96A53);
-  --landing-accent-hover: var(--accent-hover, #C5563F);
-  --landing-plum: #3D1E42;
-  --landing-plum-deep: #1E1B2E;
+  /* Brand Accents */
+  --landing-accent: var(--primary);
+  --landing-accent-hover: var(--highlight);
+  --landing-plum: var(--secondary);
+  --landing-plum-deep: color-mix(in oklch, var(--secondary) 50%, var(--bg-dark));
+  --landing-grid-line: color-mix(in oklch, var(--text) 5%, transparent);
+  --landing-grid-major-line: color-mix(in oklch, var(--text) 14%, transparent);
+  --landing-grid-mask: radial-gradient(ellipse 48% 48% at 50% 50%, #000 0%, transparent 75%);
 
-  /* Reusable Glow Gradients (terracotta -> plum -> transparent) */
+  /* Reusable Glow Gradients */
   --landing-glow-gradient: radial-gradient(
     ellipse 76% 58% at 50% 0%,
     color-mix(in srgb, var(--landing-accent) 26%, transparent) 0%,
@@ -122,11 +141,13 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    linear-gradient(to right, var(--landing-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--landing-grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--landing-grid-major-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--landing-grid-major-line) 1px, transparent 1px);
+  background-size: 8px 8px, 8px 8px, 64px 64px, 64px 64px;
+  mask-image: var(--landing-grid-mask);
+  -webkit-mask-image: var(--landing-grid-mask);
 }
 
 /* ==========================================================================
@@ -287,7 +308,7 @@
 }
 
 /* ==========================================================================
-   Button Variants (Primary: white/black, Secondary: dark/border, Accent: terracotta)
+   Button Variants (Primary, Secondary, and Accent)
    ========================================================================== */
 
 .landing-btn {
@@ -299,7 +320,7 @@
   gap: 8px;
   border-radius: var(--landing-radius-button);
   padding: 12px 22px;
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -320,16 +341,16 @@
   outline-offset: 3px;
 }
 
-/* Primary: White background, near-black text */
+/* Primary: Brand background, dark text */
 .landing-btn--primary {
-  background: #FFFFFF;
-  color: #0B0B0C;
-  border: 1px solid #FFFFFF;
+  background: var(--primary);
+  color: var(--bg-dark);
+  border: 1px solid var(--primary);
 }
 
 .landing-btn--primary:hover {
-  background: var(--landing-accent);
-  border-color: var(--landing-accent);
+  background: var(--highlight);
+  border-color: var(--highlight);
   color: var(--landing-bg);
   transform: translateY(-1px);
 }
@@ -343,19 +364,21 @@
 
 .landing-btn--secondary:hover {
   background: var(--landing-surface-elevated);
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: var(--border);
   transform: translateY(-1px);
 }
 
-/* Accent: Existing SellerSync Terracotta button */
+/* Accent: Brand button */
 .landing-btn--accent {
   background: linear-gradient(135deg, var(--landing-accent) 0%, var(--landing-accent-hover) 100%);
-  color: #FFFFFF;
-  border: 1px solid color-mix(in srgb, var(--landing-accent) 70%, #FFFFFF 30%);
+  color: var(--bg-dark);
+  border: 1px solid var(--landing-accent);
 }
 
 .landing-btn--accent:hover {
-  filter: brightness(1.06);
+  background: var(--highlight);
+  border-color: var(--highlight);
+  color: var(--bg-dark);
   transform: translateY(-1px);
 }
 
@@ -482,15 +505,15 @@
 }
 
 .landing-mockup-dot--close {
-  background: rgba(217, 106, 83, 0.72);
+  background: color-mix(in oklch, var(--danger) 72%, transparent);
 }
 
 .landing-mockup-dot--min {
-  background: rgba(223, 171, 92, 0.65);
+  background: color-mix(in oklch, var(--warning) 65%, transparent);
 }
 
 .landing-mockup-dot--max {
-  background: rgba(108, 166, 124, 0.65);
+  background: color-mix(in oklch, var(--success) 65%, transparent);
 }
 
 .landing-mockup-chrome__title {
@@ -563,9 +586,9 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: #8CD19D;
-  background: rgba(108, 166, 124, 0.14);
-  border: 1px solid rgba(108, 166, 124, 0.28);
+  color: var(--success);
+  background: color-mix(in oklch, var(--success) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--success) 28%, transparent);
 }
 
 .landing-mockup-sparkline {
@@ -654,27 +677,28 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: var(--landing-radius-chip);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .landing-status-chip--pending {
-  color: #F0C475;
-  background: rgba(223, 171, 92, 0.14);
-  border: 1px solid rgba(223, 171, 92, 0.3);
+  color: var(--warning);
+  background: color-mix(in oklch, var(--warning) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--warning) 30%, transparent);
 }
 
 .landing-status-chip--shipped {
-  color: #9EC0F2;
-  background: rgba(142, 180, 234, 0.14);
-  border: 1px solid rgba(142, 180, 234, 0.3);
+  color: var(--info);
+  background: color-mix(in oklch, var(--info) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--info) 30%, transparent);
 }
 
 .landing-status-chip--delivered {
-  color: #8CD19D;
-  background: rgba(108, 166, 124, 0.14);
-  border: 1px solid rgba(108, 166, 124, 0.3);
+  color: var(--success);
+  background: color-mix(in oklch, var(--success) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--success) 30%, transparent);
 }
 
 /* Low-Stock Alert Strip */
@@ -775,11 +799,12 @@
 }
 
 .landing-float-card__icon--warn {
-  background: rgba(223, 171, 92, 0.16);
-  color: #F0C475;
+  background: color-mix(in oklch, var(--warning) 16%, transparent);
+  color: var(--warning);
 }
 
 .landing-float-card__label {
+  font-family: var(--font-ui);
   font-size: 11.5px;
   font-weight: 700;
   color: var(--landing-text);
@@ -874,7 +899,7 @@
 }
 
 .landing-page-card__tag {
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: 11px;
   color: var(--landing-text-subtle);
 }
@@ -888,7 +913,7 @@
   --features-radius-inner: 3px;
   --features-radius-pill: 3px;
 
-  background: #0A0A0B;
+  background: var(--landing-bg);
 }
 
 .landing-features .landing-section__header {
@@ -901,7 +926,7 @@
 }
 
 .landing-features .landing-accent {
-  color: #C9BDB6;
+  color: var(--landing-text-muted);
   background: none;
   font-family: var(--font-accent);
   font-style: italic;
@@ -914,7 +939,7 @@
   max-width: 520px;
   font-size: 16.5px;
   line-height: 1.6;
-  color: #8A8A93;
+  color: var(--landing-text-muted);
 }
 
 .landing-bento {
@@ -926,15 +951,15 @@
 .landing-bento-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--landing-border);
   border-radius: var(--features-radius-card);
-  background: #111113;
+  background: var(--landing-surface);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: border-color 220ms ease;
 }
 
 .landing-bento-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--landing-border-strong);
 }
 
 .landing-bento-card--span-7 {
@@ -976,13 +1001,13 @@
 
 .landing-bento-card__icon {
   flex: 0 0 auto;
-  color: #E8806F;
+  color: var(--landing-accent);
   opacity: 0.8;
 }
 
 .landing-bento-card__title {
   margin: 0;
-  color: #F1EEE9;
+  color: var(--landing-text);
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 600;
@@ -993,7 +1018,7 @@
 .landing-bento-card__desc {
   max-width: 52ch;
   margin: 0 0 20px;
-  color: #8A8A93;
+  color: var(--landing-text-muted);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.55;
@@ -1006,9 +1031,9 @@
 
 .bento-viz {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--landing-border);
   border-radius: var(--features-radius-inner);
-  background: #0D0D0F;
+  background: var(--landing-bg);
   padding: 14px;
 }
 
@@ -1030,7 +1055,7 @@
 .bento-viz__micro-label {
   display: block;
   margin-bottom: 5px;
-  color: #8A8A93;
+  color: var(--landing-text-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -1038,7 +1063,7 @@
 }
 
 .bento-viz__metric-val {
-  color: #F1EEE9;
+  color: var(--landing-text);
   font-family: var(--font-mono);
   font-size: 25px;
   font-weight: 600;
@@ -1056,7 +1081,7 @@
   border-radius: var(--features-radius-pill);
   background: rgba(255, 255, 255, 0.045);
   padding: 3px 8px;
-  color: #B5B3BB;
+  color: var(--landing-text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
@@ -1065,9 +1090,9 @@
 }
 
 .bento-pill--growth {
-  border-color: rgba(111, 207, 151, 0.25);
-  background: rgba(111, 207, 151, 0.1);
-  color: #6FCF97;
+  border-color: color-mix(in oklch, var(--success) 25%, transparent);
+  background: color-mix(in oklch, var(--success) 10%, transparent);
+  color: var(--success);
 }
 
 .bento-bars {
@@ -1115,7 +1140,7 @@
   z-index: 1;
   width: 100%;
   border-radius: 2px 2px 0 0;
-  background: #4A3560;
+  background: var(--secondary);
   transform-origin: bottom;
 }
 
@@ -1133,11 +1158,11 @@
 }
 
 .bento-bars__fill.is-peak {
-  background: #E8806F;
+  background: var(--primary);
 }
 
 .bento-bars__day {
-  color: #8A8A93;
+  color: var(--landing-text-muted);
   font-family: var(--font-mono);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
@@ -1183,12 +1208,12 @@
 }
 
 .bento-stock-row__name {
-  color: #E5E1DD;
+  color: var(--landing-text);
   font-weight: 500;
 }
 
 .bento-stock-row__count {
-  color: #A5A3AA;
+  color: var(--landing-text-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -1196,7 +1221,7 @@
 }
 
 .bento-stock-row__count.is-low {
-  color: #E8806F;
+  color: var(--danger);
 }
 
 .bento-stock-bar {
@@ -1209,11 +1234,11 @@
 .bento-stock-bar__fill {
   height: 100%;
   border-radius: 1px;
-  background: #65636A;
+  background: var(--border);
 }
 
 .bento-stock-bar__fill.is-low {
-  background: #E8806F;
+  background: var(--danger);
 }
 
 .bento-viz--orders,
@@ -1248,7 +1273,7 @@
 .bento-order-chip-row__amount,
 .bento-tx-row__amount,
 .bento-customer-foot__count {
-  color: #D7D3D0;
+  color: var(--landing-text);
   font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -1256,7 +1281,7 @@
 }
 
 .bento-order-chip-row__id {
-  color: #9A979E;
+  color: var(--landing-text-muted);
 }
 
 .bento-viz--customers {
@@ -1285,10 +1310,10 @@
   align-items: center;
   justify-content: center;
   margin-left: -7px;
-  border: 2px solid #0D0D0F;
+  border: 2px solid var(--landing-bg);
   border-radius: 50%;
-  background: #29282D;
-  color: #D4D0CD;
+  background: var(--landing-surface-elevated);
+  color: var(--landing-text);
   font-family: var(--font-mono);
   font-size: 9px;
 }
@@ -1305,7 +1330,7 @@
   border-radius: var(--features-radius-pill);
   background: rgba(255, 255, 255, 0.045);
   padding: 3px 7px;
-  color: #B5B3BB;
+  color: var(--landing-text-muted);
 }
 
 .bento-customer-foot {
@@ -1315,7 +1340,7 @@
   gap: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.055);
   padding-top: 10px;
-  color: #A5A3AA;
+  color: var(--landing-text-muted);
   font-size: 11px;
 }
 
@@ -1341,7 +1366,7 @@
 }
 
 .bento-tx-row__note {
-  color: #8A8A93;
+  color: var(--landing-text-muted);
   font-size: 11px;
 }
 
@@ -1473,7 +1498,7 @@
 .landing-workflow-step.is-current .landing-workflow-step__node {
   background: var(--landing-accent);
   border-color: var(--landing-accent);
-  color: #FFFFFF;
+  color: var(--bg-dark);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--landing-accent) 22%, transparent);
 }
 
@@ -1557,7 +1582,7 @@
     var(--landing-bg) 0%,
     transparent 16%,
     transparent 68%,
-    #0A0A0B 100%
+    var(--landing-bg) 100%
   );
 }
 
@@ -1756,7 +1781,7 @@
 
 .landing-closing-cta {
   position: relative;
-  background: #0A0A0B;
+  background: var(--landing-bg);
   padding: 120px 24px;
   overflow: hidden;
   text-align: center;
@@ -1772,7 +1797,7 @@
   pointer-events: none;
   background: radial-gradient(
     circle 400px at 50% 100%,
-    rgba(232, 128, 111, 0.08) 0%,
+    color-mix(in oklch, var(--primary) 8%, transparent) 0%,
     transparent 100%
   );
 }
@@ -1786,8 +1811,8 @@
 
 .landing-closing-cta__title {
   margin-bottom: 16px;
-  color: #F5F1EB;
-  font-family: "Bricolage Grotesque", var(--font-heading), sans-serif;
+  color: var(--landing-text);
+  font-family: var(--font-heading);
   font-size: clamp(34px, 4vw, 48px);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -1795,7 +1820,7 @@
 }
 
 .landing-closing-cta__title .landing-accent {
-  color: #BDB3AE;
+  color: var(--landing-text-muted);
   background: none;
   font-family: inherit;
   font-style: normal;
@@ -1807,7 +1832,7 @@
 .landing-closing-cta__desc {
   max-width: 480px;
   margin: 0 auto;
-  color: #8A8A93;
+  color: var(--landing-text-muted);
   font-size: 16px;
   line-height: 1.6;
 }
@@ -1830,28 +1855,29 @@
 }
 
 .landing-closing-cta .landing-btn--primary {
-  border: 1px solid #FFFFFF;
-  background: #FFFFFF;
-  color: #0A0A0B;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--bg-dark);
 }
 
 .landing-closing-cta .landing-btn--primary:hover {
   transform: none;
-  border-color: var(--landing-accent);
-  background: var(--landing-accent);
-  color: #0A0A0B;
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--bg-dark);
 }
 
 .landing-closing-cta .landing-btn--secondary {
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--border);
   background: transparent;
-  color: #F5F1EB;
+  color: var(--landing-text);
 }
 
 .landing-closing-cta .landing-btn--secondary:hover {
   transform: none;
-  border-color: rgba(255, 255, 255, 0.35);
-  background: transparent;
+  border-color: var(--secondary);
+  background: var(--secondary);
+  color: var(--bg-dark);
 }
 
 .landing-closing-cta__arrow {

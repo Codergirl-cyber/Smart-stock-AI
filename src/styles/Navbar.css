@@ -1,9 +1,9 @@
 .seller-navbar-shell {
-  --nav-bg: #0D0D0D;
-  --nav-accent: #1E1B2E;
-  --nav-text: #FFFFFF;
-  --nav-btn-bg: #FFFFFF;
-  --nav-btn-text: #0D0D0D;
+  --nav-bg: var(--bg-dark);
+  --nav-accent: var(--secondary);
+  --nav-text: var(--text);
+  --nav-btn-bg: var(--primary);
+  --nav-btn-text: var(--bg-dark);
 
   position: fixed;
   inset: 0 0 auto;
@@ -15,7 +15,7 @@
   border-top: 4px solid var(--nav-accent);
   background: var(--nav-bg);
   color: var(--nav-text);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -178,17 +178,17 @@
 }
 
 .seller-navbar__cta:hover {
-  background: var(--accent, #D96A53);
-  color: var(--nav-bg);
+  background: var(--highlight);
+  color: var(--bg-dark);
 }
 
 .seller-navbar__cta:active {
-  background: var(--accent, #D96A53);
+  background: var(--highlight);
   transform: scale(0.98);
 }
 
 .seller-navbar__cta:focus-visible {
-  outline: 2px solid var(--accent, #D96A53);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 

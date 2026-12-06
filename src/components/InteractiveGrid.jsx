@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 const DECAY_MS = 780;
 const DEFAULT_CELL_SIZE = 38;
+const SUBCELL_DIVISIONS = 8;
 
 /**
  * Parses a CSS color string (#hex, rgb(), rgba()) into an [r, g, b] tuple.
@@ -81,6 +82,13 @@ export default function InteractiveGrid({
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
+
+    const gridLine = getComputedStyle(container)
+      .getPropertyValue("--landing-grid-line")
+      .trim() || "rgba(255, 255, 255, 0.12)";
+    const majorGridLine = getComputedStyle(container)
+      .getPropertyValue("--landing-grid-major-line")
+      .trim() || "rgba(255, 255, 255, 0.14)";
 
     const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarsePointerMq = window.matchMedia("(hover: none), (pointer: coarse)");
@@ -240,8 +248,34 @@ export default function InteractiveGrid({
         }
       }
 
-      // 2. Crisp 1px low-opacity grid lines
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
+      // 2. Light 8x8 subdivisions inside each grid cell
+      const subcellSize = cellSize / SUBCELL_DIVISIONS;
+      ctx.strokeStyle = gridLine;
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+
+      for (let c = 1; c < cols * SUBCELL_DIVISIONS; c += 1) {
+        if (c % SUBCELL_DIVISIONS === 0) continue;
+        const lineX = Math.floor(c * subcellSize) + 0.5;
+        if (lineX <= width) {
+          ctx.moveTo(lineX, 0);
+          ctx.lineTo(lineX, height);
+        }
+      }
+
+      for (let r = 1; r < rows * SUBCELL_DIVISIONS; r += 1) {
+        if (r % SUBCELL_DIVISIONS === 0) continue;
+        const lineY = Math.floor(r * subcellSize) + 0.5;
+        if (lineY <= height) {
+          ctx.moveTo(0, lineY);
+          ctx.lineTo(width, lineY);
+        }
+      }
+
+      ctx.stroke();
+
+      // 3. Crisp 1px low-opacity grid lines
+      ctx.strokeStyle = majorGridLine;
       ctx.lineWidth = 1;
       ctx.beginPath();
 
