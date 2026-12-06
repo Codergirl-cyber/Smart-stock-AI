@@ -12,7 +12,7 @@
 
 .seller-navbar {
   position: relative;
-  border-top: 4px solid var(--nav-accent);
+  padding-top: 4px;
   background: var(--nav-bg);
   color: var(--nav-text);
   font-family: var(--font-ui);
