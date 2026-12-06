@@ -2,18 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import {
-  ArrowLeftRight,
   ArrowRight,
   ChevronDown,
   Menu,
-  Package,
-  ShoppingBag,
-  Users,
   X,
 } from "lucide-react";
+import CoversBentoSection from "./components/CoversBentoSection";
 import InteractiveGrid from "./components/InteractiveGrid";
 import LandingHero from "./components/LandingHero";
 import SellingChannelsStrip from "./components/SellingChannelsStrip";
+import WorkflowSection from "./components/WorkflowSection";
 import {
   LandingButton,
   NoiseOverlay,
@@ -427,47 +425,6 @@ export default function LandingPage() {
     window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
-  const featureCards = [
-    {
-      title: "Manage products",
-      desc: "Create and organize your product catalog, keep stock visible, and update inventory as your business grows.",
-      Icon: Package,
-    },
-    {
-      title: "Track orders",
-      desc: "Capture orders, monitor status, and keep customer context attached to every sale.",
-      Icon: ShoppingBag,
-    },
-    {
-      title: "Know your customers",
-      desc: "See customer history, repeat buyers, and purchase activity without leaving the dashboard.",
-      Icon: Users,
-    },
-    {
-      title: "Review transactions",
-      desc: "Follow revenue movement, payment status, and account activity from a single place.",
-      Icon: ArrowLeftRight,
-    },
-  ];
-
-  const workflowSteps = [
-    {
-      step: "01",
-      title: "Add your products",
-      desc: "Build a catalog with the basics you need to keep track of stock and activity.",
-    },
-    {
-      step: "02",
-      title: "Log your orders",
-      desc: "Record what sold, who bought it, and how the order is progressing.",
-    },
-    {
-      step: "03",
-      title: "Review the health of the business",
-      desc: "Use the dashboard to spot low stock, sales changes, and customer patterns.",
-    },
-  ];
-
   const appPages = [
     ["Dashboard", "Overview", "See orders, activity, and the current state of your store at a glance."],
     ["Products", "Inventory", "Add, update, and manage your catalog and stock levels."],
@@ -489,55 +446,11 @@ export default function LandingPage() {
             onSignIn={() => navigate("/login")}
           />
 
-          <Section
-            id="product"
-            dataNav="product"
-            eyebrow="WHAT SELLERSYNC COVERS"
-            title="Built for the core day-to-day of running a small store"
-            description="This is a focused operations dashboard for managing products, orders, customers, and revenue, with AI-assisted guidance where it adds value."
-            bordered
-          >
-            <div className="landing-grid landing-grid--2">
-              {featureCards.map((card, index) => {
-                const CardIcon = card.Icon;
-                return (
-                  <Reveal key={card.title} delay={index * 0.05}>
-                    <article className="landing-card">
-                      <div className="landing-card__icon">
-                        <CardIcon size={20} strokeWidth={1.8} aria-hidden="true" />
-                      </div>
-                      <h3 className="landing-h3">{card.title}</h3>
-                      <p className="landing-muted landing-muted--sm">{card.desc}</p>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </Section>
+          <CoversBentoSection />
 
           <SellingChannelsStrip onGetStarted={() => navigate("/signup")} />
 
-          <Section
-            id="workflow"
-            dataNav="workflow"
-            eyebrow="HOW IT WORKS"
-            title="A simple flow for everyday operations"
-            bordered
-            surface
-            glow
-          >
-            <div className="landing-grid landing-grid--3">
-              {workflowSteps.map((item, index) => (
-                <Reveal key={item.title} delay={index * 0.06}>
-                  <article className="landing-card">
-                    <span className="landing-step__num">{item.step}</span>
-                    <h3 className="landing-h3">{item.title}</h3>
-                    <p className="landing-muted landing-muted--sm">{item.desc}</p>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-          </Section>
+          <WorkflowSection />
 
           <Section
             id="pages"
