@@ -1,62 +1,37 @@
-import {
-  ArrowRight,
-  Barcode,
-  Bell,
-  Camera,
-  CreditCard,
-  FileSpreadsheet,
-  MessageCircle,
-  PackageCheck,
-  QrCode,
-  Receipt,
-  ScanBarcode,
-  ShoppingBag,
-  Store,
-  Tag,
-  Truck,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LandingButton, NoiseOverlay, Reveal, RevealHeading } from "./LandingUI";
 
 const ROW_ONE_TILES = [
-  { label: "WhatsApp", Icon: MessageCircle },
-  { label: "Instagram", Icon: Camera },
-  { label: "UPI", Icon: QrCode },
-  { label: "Shipping", Icon: Truck },
-  { label: "Sheets", Icon: FileSpreadsheet },
-  { label: "Invoices", Icon: Receipt },
-  { label: "Barcodes", Icon: Barcode },
-  { label: "Cards", Icon: CreditCard },
+  { label: "WhatsApp" },
+  { label: "Instagram" },
+  { label: "UPI" },
+  { label: "Shipping" },
+  { label: "Sheets" },
+  { label: "Invoices" },
+  { label: "Barcodes" },
+  { label: "Cards" },
 ];
 
 const ROW_TWO_TILES = [
-  { label: "Storefront", Icon: Store },
-  { label: "Fulfillment", Icon: PackageCheck },
-  { label: "Payouts", Icon: Wallet },
-  { label: "Pricing", Icon: Tag },
-  { label: "SKUs", Icon: ScanBarcode },
-  { label: "Alerts", Icon: Bell },
-  { label: "Orders", Icon: ShoppingBag },
-  { label: "Buyers", Icon: Users },
+  { label: "Storefront" },
+  { label: "Fulfillment" },
+  { label: "Payouts" },
+  { label: "Pricing" },
+  { label: "SKUs" },
+  { label: "Alerts" },
+  { label: "Orders" },
+  { label: "Buyers" },
 ];
 
 function MarqueeRow({ tiles, direction = "ltr" }) {
   const renderGroup = (isDuplicate = false) => (
     <div className="landing-marquee-group" aria-hidden={isDuplicate || undefined}>
       {tiles.map((tile) => {
-        const TileIcon = tile.Icon;
         return (
           <div
             key={`${isDuplicate ? "dup" : "main"}-${tile.label}`}
             className="landing-marquee-tile"
           >
-            <TileIcon
-              size={22}
-              strokeWidth={1.75}
-              className="landing-marquee-tile__icon"
-              aria-hidden="true"
-            />
             <span className="landing-marquee-tile__label">{tile.label}</span>
           </div>
         );

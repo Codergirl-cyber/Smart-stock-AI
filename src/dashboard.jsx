@@ -19,15 +19,10 @@ import {
 } from './services/dashboardCache';
 
 import {
-  AlertTriangle,
   Calendar,
-  Package,
-  TrendingUp,
-  Truck,
-  Activity,
-  ShoppingBag,
   Plus,
   ArrowRight,
+  Activity,
   Brain,
   Sparkles,
 } from 'lucide-react';
@@ -387,7 +382,6 @@ const Dashboard = () => {
         >
           {insights.map((item, i) => (
             <div key={i} className="insight-banner insight-banner--warning" style={{ margin: 0, padding: '10px 14px', borderRadius: 'var(--radius-md)' }}>
-              <AlertTriangle size={15} color="var(--warning)" style={{ flexShrink: 0, marginTop: 2 }} />
               <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontSize: 13, fontWeight: 500 }}>{item.message}</span>
                 <Link to={item.link} style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 12, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -403,7 +397,7 @@ const Dashboard = () => {
         initial="hidden"
         animate="visible"
         variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 16, marginBottom: 48 }}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 16, marginBottom: 32 }}
       >
         {loading
           ? Array(4)
@@ -480,7 +474,6 @@ const Dashboard = () => {
         <div className="panel-card" style={{ padding: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <Truck size={16} color="var(--accent)" />
               <div>
                 <div className="caption">To Ship</div>
                 <div className="h2" style={{ marginTop: 6 }}>
@@ -489,7 +482,6 @@ const Dashboard = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <AlertTriangle size={16} color="var(--warning)" />
               <div>
                 <div className="caption">Awaiting Payment</div>
                 <div className="h2" style={{ marginTop: 6 }}>
@@ -498,7 +490,6 @@ const Dashboard = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <Package size={16} color="var(--error)" />
               <div>
                 <div className="caption">Low Stock</div>
                 <div className="h2" style={{ marginTop: 6 }}>
@@ -507,7 +498,6 @@ const Dashboard = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <TrendingUp size={16} color="var(--success)" />
               <div>
                 <div className="caption">Today's Revenue</div>
                 <div className="h2" style={{ marginTop: 6 }}>
@@ -519,7 +509,6 @@ const Dashboard = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <Activity size={16} color="var(--accent)" />
               <div>
                 <div className="caption">AI Assistant Workspace</div>
               </div>
@@ -580,7 +569,6 @@ const Dashboard = () => {
             .map((_, i) => <Skeleton key={i} height={48} className="mb-2" />)
         ) : recentActivity.length === 0 ? (
           <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 32, border: '1px dashed var(--border)', borderRadius: 'var(--radius-md)', background: 'var(--surface-raised)' }}>
-            <Package size={20} style={{ marginBottom: 8, opacity: 0.5 }} />
             <p>Create your first order to see activity here.</p>
             <Link to="/orders" style={{ color: 'var(--accent)', fontWeight: '600', fontSize: 13 }}>
               Add order →
@@ -591,9 +579,6 @@ const Dashboard = () => {
             {recentActivity.map((item) => (
               <div key={item.id} className="activity-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <ShoppingBag size={16} color="var(--accent)" />
-                  </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14 }}>{item.title}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>

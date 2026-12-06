@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { PackagePlus, ShoppingBag, Users, TrendingUp } from "lucide-react";
 import { GlowBackdrop, Reveal, RevealHeading } from "./LandingUI";
 
 const WORKFLOW_STEPS = [
@@ -8,25 +7,21 @@ const WORKFLOW_STEPS = [
     step: "01",
     title: "Add products",
     desc: "Build a catalog with prices, variants, and stock thresholds so nothing goes untracked.",
-    Icon: PackagePlus,
   },
   {
     step: "02",
     title: "Receive orders",
     desc: "Log incoming orders from DMs or links and keep fulfillment statuses updated in real time.",
-    Icon: ShoppingBag,
   },
   {
     step: "03",
     title: "Track customers",
     desc: "Build an automatic directory of buyer histories, repeat shoppers, and order preferences.",
-    Icon: Users,
   },
   {
     step: "04",
     title: "Review revenue",
     desc: "Monitor payouts, spot top-selling items, and catch low-stock alerts before they cost sales.",
-    Icon: TrendingUp,
   },
 ];
 
@@ -110,7 +105,6 @@ export default function WorkflowSection() {
 
           <div className="landing-workflow__steps">
             {WORKFLOW_STEPS.map((item, idx) => {
-              const StepIcon = item.Icon;
               const isReached = prefersReducedMotion || idx <= activeIndex;
               const isCurrent = !prefersReducedMotion && idx === activeIndex;
 
@@ -126,9 +120,7 @@ export default function WorkflowSection() {
                     .join(" ")}
                 >
                   <div className="landing-workflow-step__node-row">
-                    <span className="landing-workflow-step__node" aria-hidden="true">
-                      <StepIcon size={16} strokeWidth={1.9} />
-                    </span>
+                    <span className="landing-workflow-step__node" aria-hidden="true" />
                     <span className="landing-workflow-step__num">{item.step}</span>
                   </div>
 

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { supabase } from './supabase';
 import { useAuth } from './hooks/useAuth';
@@ -101,7 +101,6 @@ export default function OrdersPage() {
         <div style={{ marginTop: 32 }}>Loading...</div>
       ) : filtered.length === 0 ? (
         <div className="empty-state" style={{ marginTop: 48, padding: 32, textAlign: 'center' }}>
-          <ShoppingBag size={48} color="var(--text-muted)" style={{ marginBottom: 16 }} />
           <h3 className="h2" style={{ fontSize: 18, marginBottom: 12 }}>No orders found</h3>
           <p className="body" style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
             Create orders from the dashboard.

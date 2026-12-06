@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, AlertCircle, CheckCircle, Loader } from 'lucide-react';
+import { AlertCircle, CheckCircle, Loader } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import '../styles/AuthPages.css';
@@ -135,7 +135,6 @@ export default function SignupPage() {
           <div className="form-group">
             <label htmlFor="email">Email Address</label>
             <div className="input-wrapper">
-              <Mail size={18} className="input-icon" />
               <input
                 id="email"
                 type="email"
@@ -152,7 +151,6 @@ export default function SignupPage() {
           <div className="form-group">
             <label htmlFor="password">Password</label>
             <div className="input-wrapper">
-              <Lock size={18} className="input-icon" />
               <input
                 id="password"
                 type="password"
@@ -170,7 +168,6 @@ export default function SignupPage() {
           <div className="form-group">
             <label htmlFor="confirmPassword">Confirm Password</label>
             <div className="input-wrapper">
-              <Lock size={18} className="input-icon" />
               <input
                 id="confirmPassword"
                 type="password"

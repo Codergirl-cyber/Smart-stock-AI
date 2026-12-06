@@ -283,22 +283,6 @@ export default function ProductsPage() {
             boxShadow: 'var(--shadow-md)',
           }}
         >
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              background: 'var(--surface)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 20px',
-              boxShadow: 'var(--shadow-sm)',
-              border: '1px solid var(--border)',
-            }}
-          >
-            <Plus size={20} color="var(--text-muted)" />
-          </div>
           <h3 style={{ fontSize: 16, fontWeight: 750, marginBottom: 8, color: 'var(--text-primary)' }}>
             Your inventory is empty
           </h3>
@@ -306,7 +290,7 @@ export default function ProductsPage() {
             Add your first product SKU to start recording orders and tracking low-stock alerts.
           </p>
           <Button onClick={openCreate} style={{ background: 'var(--accent)', color: 'white' }}>
-            <Plus size={14} /> Create First Product
+            Create First Product
           </Button>
         </motion.div>
       ) : (
@@ -416,9 +400,6 @@ export default function ProductsPage() {
                           >
                             -
                           </button>
-                          <span style={{ fontWeight: 700, minWidth: 20, textAlign: 'center', color: 'var(--text-primary)', fontSize: 13 }}>
-                            {product.stock}
-                          </span>
                           <button
                             type="button"
                             onClick={() => adjustStock(product, 1)}

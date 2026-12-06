@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, AlertCircle, Loader } from 'lucide-react';
+import { AlertCircle, Loader } from 'lucide-react';
 
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -75,7 +75,6 @@ export default function LoginPage() {
           <div className="form-group">
             <label htmlFor="email">Email Address</label>
             <div className="input-wrapper">
-              <Mail size={18} className="input-icon" />
               <input
                 id="email"
                 type="email"
@@ -100,7 +99,6 @@ export default function LoginPage() {
               </Link>
             </div>
             <div className="input-wrapper">
-              <Lock size={18} className="input-icon" />
               <input
                 id="password"
                 type="password"

@@ -81,7 +81,6 @@ export default function AIBusinessReportWidget() {
           <div>
             <h3 style={{ margin: 0 }}>AI Business Analyst</h3>
             <div className="caption" style={{ color: 'var(--text-muted)' }}>{report ? `Last: ${new Date(report.generatedAt).toLocaleString()}` : 'Generating your first report...'}</div>
-            <div style={{ marginTop: 8 }} className="caption">Health: {report?.inventoryHealth?.score ?? '—'}</div>
           </div>
         </div>
 

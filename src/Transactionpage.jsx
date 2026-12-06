@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 import { useAuth } from "./hooks/useAuth";
 import { Skeleton } from "./components/UI";
 import SyncBanner from "./components/SyncBanner";
-import { ArrowUpRight, ArrowDownLeft, Search, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Search } from "lucide-react";
 import { useToast } from "./hooks/useToast";
 import {
   readTxnsCache,
@@ -240,28 +240,19 @@ export default function TransactionsPage() {
         return matchesSearch && matchesStatus;
     });
 
-    const getStatusInfo = (status) => {
-        const statusMap = {
-            success: { color: "var(--success)", icon: CheckCircle, label: "Success", bg: "rgba(34, 197, 94, 0.08)" },
-            failed:  { color: "var(--error)",   icon: XCircle,     label: "Failed",  bg: "rgba(239, 68, 68, 0.08)" },
-            pending: { color: "var(--warning)",  icon: Clock,       label: "Pending", bg: "rgba(234, 179, 8, 0.08)" },
-        };
-        return statusMap[status] || statusMap.pending;
-    };
-
     const successCount = transactions.filter(t => t.status === "success").length;
     const failedCount  = transactions.filter(t => t.status === "failed").length;
     const pendingCount = transactions.filter(t => t.status === "pending").length;
 
     return (
         <div className="page-shell">
-            <header style={{ marginBottom: "56px" }}>
+            <header style={{ marginBottom: "32px" }}>
                 <h1 className="h1">Transactions</h1>
                 <p className="subheading" style={{ marginTop: "8px" }}>Historical ledger of store cash flow.</p>
             </header>
 
             {/* Summary cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "16px", marginBottom: "42px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "16px", marginBottom: "24px" }}>
                 <div style={{ background: "var(--surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-lg)", boxShadow: "var(--shadow-sm)", padding: "22px" }}>
                     <div className="caption" style={{ marginBottom: "12px" }}>Inflow</div>
                     <div className="h2" style={{ color: "var(--success)" }}>Rs {totalInflow.toLocaleString()}</div>
@@ -275,11 +266,11 @@ export default function TransactionsPage() {
                     <div className="h2">Rs {(totalInflow - totalOutflow).toLocaleString()}</div>
                 </div>
                 <div style={{ background: "var(--surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-lg)", boxShadow: "var(--shadow-sm)", padding: "22px" }}>
-                    <div className="caption" style={{ marginBottom: "12px", color: "var(--success)" }}>✓ Successful</div>
+                    <div className="caption" style={{ marginBottom: "12px", color: "var(--success)" }}>Successful</div>
                     <div className="h2" style={{ color: "var(--success)" }}>{successCount}</div>
                 </div>
                 <div style={{ background: "var(--surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-lg)", boxShadow: "var(--shadow-sm)", padding: "22px" }}>
-                    <div className="caption" style={{ marginBottom: "12px", color: "var(--error)" }}>✕ Failed</div>
+                    <div className="caption" style={{ marginBottom: "12px", color: "var(--error)" }}>Failed</div>
                     <div className="h2" style={{ color: "var(--error)" }}>{failedCount}</div>
                 </div>
             </div>
@@ -361,8 +352,6 @@ export default function TransactionsPage() {
                                     <td style={{ padding: "20px 0", textAlign: "right" }}><Skeleton width="140px" height="12px" style={{ float: "right" }} /></td>
                                 </tr>
                             )) : filtered.map((txn) => {
-                                const statusInfo = getStatusInfo(txn.status || "pending");
-                                const StatusIcon = statusInfo.icon;
                                 return (
                                     <tr key={txn.id} style={{ borderBottom: "1px solid var(--border-subtle)" }}>
                                         <td className="mono" style={{ padding: "20px 0", fontSize: "12px", color: "var(--text-muted)" }}>
@@ -370,7 +359,6 @@ export default function TransactionsPage() {
                                         </td>
                                         <td style={{ padding: "20px 0" }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: "8px", color: txn.type === "sale" || txn.type === "credit" ? "var(--success)" : "var(--error)", fontSize: "13px", fontWeight: "600" }}>
-                                                {txn.type === "sale" || txn.type === "credit" ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
                                                 <span style={{ textTransform: "capitalize" }}>{txn.type}</span>
                                             </div>
                                         </td>
@@ -382,13 +370,9 @@ export default function TransactionsPage() {
                                                 <div style={{ color: "var(--text-muted)", fontSize: "12px" }}>Updating…</div>
                                             ) : (
                                                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "6px", color: statusInfo.color, fontSize: "12px", fontWeight: "600", background: statusInfo.bg, padding: "4px 8px", borderRadius: "4px", minWidth: "80px" }}>
-                                                        <StatusIcon size={13} />
-                                                        {statusInfo.label}
-                                                        {txn._enriched && (
-                                                            <span title="Synced from order payment status" style={{ fontSize: "10px", opacity: 0.7, marginLeft: "2px" }}>↗</span>
-                                                        )}
-                                                    </div>
+                                                    {txn._enriched && (
+                                                        <span title="Synced from order payment status" style={{ fontSize: "10px", color: "var(--text-muted)" }}>↗</span>
+                                                    )}
                                                     <select
                                                         value={txn.status || "pending"}
                                                         onChange={(e) => updateTransactionStatus(txn.id, e.target.value)}

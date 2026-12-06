@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Package, ShoppingBag, Users, ArrowLeftRight, LayoutDashboard } from "lucide-react";
 import { Section } from "./LandingUI";
 
 const WEEKLY_BARS = [
@@ -16,10 +15,10 @@ const SALES_CHART_HEIGHT = 140;
 const SALES_CHART_MAX = 88;
 
 const STOCK_ITEMS = [
-  { name: "Terracotta Tote", count: "24 in stock", pct: 82, low: false },
-  { name: "Clay Vase", count: "14 in stock", pct: 54, low: false },
-  { name: "Linen Dress", count: "3 left", pct: 18, low: true },
-  { name: "Woven Basket", count: "31 in stock", pct: 72, low: false },
+  { name: "Terracotta Tote", count: "24 in stock", low: false },
+  { name: "Clay Vase", count: "14 in stock", low: false },
+  { name: "Linen Dress", count: "3 left", low: true },
+  { name: "Woven Basket", count: "31 in stock", low: false },
 ];
 
 const ORDERS = [
@@ -28,14 +27,12 @@ const ORDERS = [
   { id: "#SS-1046", amount: "$42.00", label: "Delivered" },
 ];
 
-const BUYER_AVATARS = ["AK", "MR", "RP", "SN"];
-
 const TRANSACTION_NOTES = [
   { amount: "+$88.00", method: "UPI", note: "Gift wrap note" },
   { amount: "+$54.00", method: "Card", note: "Express courier" },
 ];
 
-function BentoCard({ title, description, Icon, spanClass, variant, index, children }) {
+function BentoCard({ title, description, spanClass, variant, index, children }) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -52,7 +49,6 @@ function BentoCard({ title, description, Icon, spanClass, variant, index, childr
     >
       <div className="landing-bento-card__inner">
         <div className="landing-bento-card__head">
-          <Icon className="landing-bento-card__icon" size={18} strokeWidth={1.7} aria-hidden="true" />
           <h3 className="landing-bento-card__title">{title}</h3>
         </div>
         <p className="landing-bento-card__desc">{description}</p>
@@ -130,7 +126,6 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Dashboard"
           description="See sales momentum, active orders, and store health at a glance."
-          Icon={LayoutDashboard}
           spanClass="landing-bento-card--span-7"
           variant="dashboard"
           index={0}
@@ -141,7 +136,6 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Products + stock"
           description="Keep catalog items organized and spot low stock before you sell out."
-          Icon={Package}
           spanClass="landing-bento-card--span-5"
           variant="stock"
           index={1}
@@ -155,12 +149,6 @@ export default function CoversBentoSection() {
                     {item.count}
                   </span>
                 </div>
-                <div className="bento-stock-bar">
-                  <div
-                    className={`bento-stock-bar__fill${item.low ? " is-low" : ""}`}
-                    style={{ width: `${item.pct}%` }}
-                  />
-                </div>
               </div>
             ))}
           </div>
@@ -169,7 +157,6 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Orders + status tracking"
           description="Follow every sale from new DM checkout to packed and delivered."
-          Icon={ShoppingBag}
           spanClass="landing-bento-card--span-4"
           variant="compact"
           index={2}
@@ -190,19 +177,13 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Customers + repeat buyers"
           description="Spot loyal shoppers and view purchase history without switching tabs."
-          Icon={Users}
           spanClass="landing-bento-card--span-4"
           variant="compact"
           index={3}
         >
           <div className="bento-viz bento-viz--customers">
             <div className="bento-avatars">
-              <div className="bento-avatars__stack" aria-hidden="true">
-                {BUYER_AVATARS.map((initials) => (
-                  <span key={initials} className="bento-avatar">
-                    {initials}
-                  </span>
-                ))}
+              <div className="bento-avatars__stack">
                 <span className="bento-pill bento-avatar--more">+18</span>
               </div>
               <span className="bento-pill">64% repeat</span>
@@ -217,7 +198,6 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Transactions + notes"
           description="Follow payment status and keep seller context attached to every payout."
-          Icon={ArrowLeftRight}
           spanClass="landing-bento-card--span-4"
           variant="compact"
           index={4}

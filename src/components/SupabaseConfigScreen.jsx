@@ -14,7 +14,7 @@ export default function SupabaseConfigScreen() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px',
-        background: 'var(--background, #f5f3ed)',
+        background: 'linear-gradient(180deg, var(--bg-secondary, #f5efe8), var(--background, #f5f3ed) 58%)',
         color: 'var(--text-primary, #1f2119)',
       }}>
        <div
@@ -30,7 +30,7 @@ export default function SupabaseConfigScreen() {
         {isUnreachable ? (
           <>
             <h1 style={{ fontSize: '22px', fontWeight: 800, marginBottom: '12px' }}>
-              ⚠️ Supabase server unreachable
+              Supabase server unreachable
             </h1>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary, #626052)', lineHeight: 1.6, marginBottom: '16px' }}>
               Your Supabase project at <code style={{ fontSize: '12px', background: '#f0ede6', padding: '2px 6px', borderRadius: '4px' }}>{import.meta.env.VITE_SUPABASE_URL || 'unknown'}</code> cannot be reached.
@@ -43,7 +43,7 @@ export default function SupabaseConfigScreen() {
             </ul>
             <div style={{ background: '#fef6ee', border: '1px solid #fde6c8', borderRadius: '8px', padding: '14px', marginBottom: '20px' }}>
               <p style={{ fontSize: '13px', fontWeight: 700, color: '#9a6b2e', marginBottom: '8px' }}>
-                🔧 How to fix
+                How to fix
               </p>
               <ol style={{ fontSize: '13px', color: '#7a5a2e', lineHeight: 1.7, paddingLeft: '20px', margin: 0 }}>
                 <li>Go to <strong>https://supabase.com/dashboard</strong> and log in</li>

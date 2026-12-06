@@ -105,7 +105,7 @@ const SettingsPage = () => {
 
   return (
     <div className="page-shell settings-page">
-      <header style={{ marginBottom: "var(--space-12)" }}>
+      <header style={{ marginBottom: "var(--space-8)" }}>
         <h1 className="h1">Settings</h1>
         <p style={{ color: "var(--text-secondary)", marginTop: "4px" }}>Manage your store profile and account preferences.</p>
       </header>

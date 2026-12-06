@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../supabase";
 import { useAuth } from "../hooks/useAuth";
 import { Skeleton, Badge, Button } from "../components/UI";
-import { Search, Users, AtSign, ShoppingBag, X, Calendar, Receipt, TrendingUp } from "lucide-react";
+import { Search, AtSign, ShoppingBag, X, Calendar, Receipt, TrendingUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "../hooks/useToast";
 
@@ -140,7 +140,6 @@ export default function CustomersPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="empty-state">
-          <Users size={48} color="var(--text-muted)" style={{ marginBottom: "16px" }} />
           <h3 className="h2" style={{ fontSize: "16px", marginBottom: "12px", color: "var(--text-primary)" }}>No customers found</h3>
           <p className="body" style={{ color: "var(--text-secondary)", marginBottom: "24px" }}>
             Customer profiles are generated automatically when you log Instagram orders.
