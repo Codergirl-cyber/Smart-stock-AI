@@ -443,7 +443,11 @@ export default function LandingPage() {
 
           <WorkflowSection />
 
-          <InteractiveGrid id="highlights" dataNav="highlights">
+          <InteractiveGrid
+            id="highlights"
+            dataNav="highlights"
+            className="landing-interactive-grid--closing"
+          >
             <Reveal>
               <div className="landing-grid-cutout">
                 <RevealHeading
@@ -475,24 +479,25 @@ export default function LandingPage() {
             aria-labelledby="landing-closing-cta-heading"
           >
             <div className="landing-closing-cta__glow" aria-hidden="true" />
-            <NoiseOverlay />
-
             <Reveal>
               <div className="landing-closing-cta__inner">
                 <RevealHeading
                   id="landing-closing-cta-heading"
-                  className="landing-h2"
-                  text="Start managing your sales in one place"
-                  accent="one place"
+                  className="landing-h2 landing-closing-cta__title"
+                  text="Your shop, your orders, your payouts. One place."
+                  accent="One place."
                 />
                 <p className="landing-muted landing-closing-cta__desc">
-                  Set up your catalog, follow orders, and keep customer activity organized from a
-                  single workspace built for small sellers.
+                  Built for sellers who run their store from Instagram DMs. Set up in minutes.
                 </p>
                 <div className="landing-closing-cta__actions">
                   <LandingButton variant="primary" onClick={() => navigate("/signup")}>
                     Start with SellerSync
-                    <ArrowRight size={16} aria-hidden="true" />
+                    <ArrowRight
+                      className="landing-closing-cta__arrow"
+                      size={16}
+                      aria-hidden="true"
+                    />
                   </LandingButton>
                   <LandingButton variant="secondary" onClick={() => navigate("/login")}>
                     Sign in

@@ -114,13 +114,6 @@ export default function LandingHero({ onStart, onSignIn }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="landing-badge">
-              <span className="landing-badge__dot" aria-hidden="true" />
-              <span className="landing-badge__text">
-                A practical CRM-style workspace for sellers
-              </span>
-            </div>
-
             <RevealHeading
               as="h1"
               className="landing-h1"
