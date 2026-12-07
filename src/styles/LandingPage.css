@@ -45,6 +45,24 @@
   --landing-plum: var(--secondary);
   --landing-plum-deep: color-mix(in oklch, var(--secondary) 50%, var(--bg-dark));
   --landing-section-edge: color-mix(in srgb, var(--landing-plum) 38%, var(--landing-bg));
+  --grid-edge-top: #0B1220;
+  --grid-edge-bottom: #1F160B;
+  --grid-top-1: #0B1220;
+  --grid-top-2: #0E1A2E;
+  --grid-top-3: #12233D;
+  --grid-top-4: #16304F;
+  --grid-mid-1: #0A0A0C;
+  --grid-mid-2: #0F0D0E;
+  --grid-mid-3: #14100E;
+  --grid-mid-4: #1A1310;
+  --grid-bottom-1: #1F160B;
+  --grid-bottom-2: #2B1D0B;
+  --grid-bottom-3: #3A280E;
+  --grid-bottom-4: #4A3412;
+  --grid-hover-top: #5BA8FF;
+  --grid-hover-mid: #E8C98A;
+  --grid-hover-bottom: #D4AF5A;
+  --grid-line-color: rgba(255, 255, 255, 0.04);
   --landing-grid-line: color-mix(in oklch, var(--text) 5%, transparent);
   --landing-grid-major-line: color-mix(in oklch, var(--text) 14%, transparent);
   --landing-grid-mask: radial-gradient(ellipse 48% 48% at 50% 50%, #000 0%, transparent 75%);
@@ -92,7 +110,6 @@
   background-repeat: repeat;
   background-size: 180px 180px;
   opacity: 0.045;
-  mix-blend-mode: overlay;
 }
 
 .landing-grain--page {
@@ -283,6 +300,15 @@
     var(--landing-section-edge) 0%,
     color-mix(in srgb, var(--landing-plum) 16%, var(--landing-bg)) 52%,
     var(--landing-bg) 100%
+  );
+}
+
+#workflow.landing-section {
+  background: linear-gradient(
+    180deg,
+    var(--landing-section-edge) 0%,
+    color-mix(in srgb, var(--landing-plum) 16%, var(--landing-bg)) 52%,
+    var(--grid-edge-top) 100%
   );
 }
 
@@ -1108,9 +1134,18 @@
 
 .landing-interactive-grid {
   position: relative;
+  isolation: isolate;
   width: 100%;
   border-top: 0;
-  background: var(--landing-bg);
+  background: linear-gradient(
+    180deg,
+    var(--grid-edge-top) 0%,
+    var(--grid-edge-top) 18%,
+    var(--grid-mid-1) 30%,
+    var(--grid-mid-1) 68%,
+    var(--grid-edge-bottom) 84%,
+    var(--grid-edge-bottom) 100%
+  );
   overflow: hidden;
   padding: clamp(80px, 10vw, 128px) 24px;
 }
@@ -1121,32 +1156,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  pointer-events: auto;
   z-index: 1;
-}
-
-.landing-interactive-grid__vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(
-    180deg,
-    var(--landing-bg) 0%,
-    transparent 16%,
-    transparent 84%,
-    var(--landing-bg) 100%
-  );
-}
-
-.landing-interactive-grid--closing .landing-interactive-grid__vignette {
-  background: linear-gradient(
-    180deg,
-    var(--landing-bg) 0%,
-    transparent 16%,
-    transparent 68%,
-    var(--landing-bg) 100%
-  );
 }
 
 .landing-interactive-grid__content {
@@ -1160,6 +1171,7 @@
 
 .landing-grid-cutout {
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 720px;
   text-align: center;
@@ -1170,7 +1182,12 @@
   position: absolute;
   z-index: -1;
   inset: -48px -12%;
-  background: radial-gradient(ellipse at center, var(--landing-bg) 42%, transparent 74%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.3) 46%,
+    transparent 70%
+  );
   content: "";
   pointer-events: none;
 }
@@ -1345,8 +1362,9 @@
   position: relative;
   background: linear-gradient(
     180deg,
-    var(--landing-bg) 0%,
-    color-mix(in srgb, var(--landing-surface) 10%, var(--landing-bg)) 48%,
+    var(--grid-edge-bottom) 0%,
+    color-mix(in srgb, var(--grid-edge-bottom) 46%, var(--landing-bg)) 28%,
+    var(--landing-bg) 62%,
     var(--landing-bg) 100%
   );
   padding: 120px 24px;

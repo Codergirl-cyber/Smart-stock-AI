@@ -29,8 +29,8 @@ export function RevealHeading({
     return (
       <motion.span
         className="landing-heading-reveal__word"
-        initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
-        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.65 }}
         transition={{ duration: 0.42, delay: index * 0.045, ease: [0.16, 1, 0.3, 1] }}
         key={`${word}-${index}`}

@@ -1,8 +1,11 @@
 import { useEffect, useRef } from "react";
 
-const DECAY_MS = 780;
+const HOVER_IN_MS = 250;
+const HOVER_OUT_MS = 700;
+const GRID_SEED = 1733;
 const DEFAULT_CELL_SIZE = 38;
-const SUBCELL_DIVISIONS = 8;
+const EDGE_FADE_ROWS = 3;
+const HOVER_OPACITY_BY_ZONE = [0.7, 0.55, 0.85];
 
 /**
  * Parses a CSS color string (#hex, rgb(), rgba()) into an [r, g, b] tuple.
@@ -37,31 +40,123 @@ function parseCssColor(value, fallback) {
   return fallback;
 }
 
-function mixRgb(a, b, t) {
-  return [
-    Math.round(a[0] + (b[0] - a[0]) * t),
-    Math.round(a[1] + (b[1] - a[1]) * t),
-    Math.round(a[2] + (b[2] - a[2]) * t),
-  ];
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
 }
 
-function rgbaString(rgb, alpha) {
-  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+function rgbToHsl(rgb) {
+  const [red, green, blue] = rgb.map((value) => value / 255);
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const delta = max - min;
+  const lightness = (max + min) / 2;
+  let hue = 0;
+  let saturation = 0;
+
+  if (delta !== 0) {
+    saturation = delta / (1 - Math.abs(2 * lightness - 1));
+    if (max === red) {
+      hue = ((green - blue) / delta) % 6;
+    } else if (max === green) {
+      hue = (blue - red) / delta + 2;
+    } else {
+      hue = (red - green) / delta + 4;
+    }
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+
+  return [hue, saturation, lightness];
+}
+
+function hslToRgb([hue, saturation, lightness]) {
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const hueSegment = hue / 60;
+  const secondary = chroma * (1 - Math.abs((hueSegment % 2) - 1));
+  const match = lightness - chroma / 2;
+  let channels;
+
+  if (hueSegment < 1) channels = [chroma, secondary, 0];
+  else if (hueSegment < 2) channels = [secondary, chroma, 0];
+  else if (hueSegment < 3) channels = [0, chroma, secondary];
+  else if (hueSegment < 4) channels = [0, secondary, chroma];
+  else if (hueSegment < 5) channels = [secondary, 0, chroma];
+  else channels = [chroma, 0, secondary];
+
+  return channels.map((value) => Math.round((value + match) * 255));
+}
+
+function interpolateHsl(from, to, amount) {
+  const [fromHue, fromSaturation, fromLightness] = rgbToHsl(from);
+  const [toHue, toSaturation, toLightness] = rgbToHsl(to);
+  let hueDistance = toHue - fromHue;
+
+  if (hueDistance > 180) hueDistance -= 360;
+  if (hueDistance < -180) hueDistance += 360;
+
+  return hslToRgb([
+    (fromHue + hueDistance * amount + 360) % 360,
+    fromSaturation + (toSaturation - fromSaturation) * amount,
+    fromLightness + (toLightness - fromLightness) * amount,
+  ]);
+}
+
+function sampleStops(stops, progress, shadeOffset = 0) {
+  const position = clamp(progress * (stops.length - 1) + shadeOffset, 0, stops.length - 1);
+  const fromIndex = Math.min(Math.floor(position), stops.length - 2);
+  return interpolateHsl(stops[fromIndex], stops[fromIndex + 1], position - fromIndex);
+}
+
+function zoneForProgress(progress) {
+  if (progress < 0.25) return 0;
+  if (progress < 0.65) return 1;
+  return 2;
+}
+
+function colorForProgress(progress, shadeOffset, zones, rowCount) {
+  const boundaryBlend = Math.min(0.08, 2.5 / Math.max(1, rowCount - 1));
+  const boundaries = [0.25, 0.65];
+
+  for (let index = 0; index < boundaries.length; index += 1) {
+    const boundary = boundaries[index];
+    if (progress >= boundary - boundaryBlend && progress <= boundary + boundaryBlend) {
+      const blendProgress = (progress - (boundary - boundaryBlend)) / (boundaryBlend * 2);
+      return interpolateHsl(
+        sampleStops(zones[index], 1, shadeOffset),
+        sampleStops(zones[index + 1], 0, shadeOffset),
+        blendProgress * blendProgress * (3 - 2 * blendProgress),
+      );
+    }
+  }
+
+  const zone = zoneForProgress(progress);
+  const zoneStarts = [0, 0.25 + boundaryBlend, 0.65 + boundaryBlend];
+  const zoneEnds = [0.25 - boundaryBlend, 0.65 - boundaryBlend, 1];
+  const zoneProgress = (progress - zoneStarts[zone]) / (zoneEnds[zone] - zoneStarts[zone]);
+  return sampleStops(zones[zone], zoneProgress, shadeOffset);
+}
+
+function edgeOpacity(row, totalRows) {
+  if (totalRows <= 1) return 0;
+  const fadeRows = EDGE_FADE_ROWS - 1;
+  return clamp(Math.min(row / fadeRows, (totalRows - 1 - row) / fadeRows), 0, 1);
+}
+
+function rgbString(rgb) {
+  return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
 }
 
 /**
  * Deterministic pseudo-random value in [0, 1) for a grid coordinate.
  */
 function cellHash(col, row) {
-  const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453123;
+  const n = Math.sin(col * 127.1 + row * 311.7 + GRID_SEED) * 43758.5453123;
   return n - Math.floor(n);
 }
 
 /**
- * Full-width interactive <canvas> grid inspired by Folk.
- * - Hover (desktop pointer only): lights the hovered cell with accent + dimmer neighbors,
- *   leaving a smoothly decaying trail (~780ms).
- * - Scroll: sweeps a diagonal wave across the grid using terracotta, plum, and warm tints.
+ * Full-width interactive <canvas> grid with seeded, row-based color zones.
+ * - Hover: highlights cells with zone-matched colors and a soft, decaying trail.
  * - Performance: IntersectionObserver pauses rAF when off-screen, and stops rAF when idle.
  * - Reduced motion: renders a crisp static pattern with no animation loop.
  */
@@ -83,33 +178,45 @@ export default function InteractiveGrid({
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
-    const gridLine = getComputedStyle(container)
-      .getPropertyValue("--landing-grid-line")
-      .trim() || "rgba(255, 255, 255, 0.12)";
-    const majorGridLine = getComputedStyle(container)
-      .getPropertyValue("--landing-grid-major-line")
-      .trim() || "rgba(255, 255, 255, 0.14)";
-
     const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarsePointerMq = window.matchMedia("(hover: none), (pointer: coarse)");
 
     let prefersReducedMotion = reducedMotionMq.matches;
     let isTouchOnly = coarsePointerMq.matches;
 
-    // Resolve SellerSync design tokens from CSS custom properties
     const readPalette = () => {
       const styles = getComputedStyle(container);
-      const accent = parseCssColor(styles.getPropertyValue("--landing-accent"), [217, 106, 83]);
-      const plum = parseCssColor(styles.getPropertyValue("--landing-plum"), [61, 30, 66]);
-      const plumDeep = parseCssColor(styles.getPropertyValue("--landing-plum-deep"), [30, 27, 46]);
-      const warmText = parseCssColor(styles.getPropertyValue("--landing-text"), [245, 241, 235]);
+      const readColor = (name, fallback) =>
+        parseCssColor(styles.getPropertyValue(name), fallback);
 
       return {
-        accent,
-        accentSoft: mixRgb(accent, warmText, 0.25),
-        plum,
-        plumTint: mixRgb(plum, accent, 0.38),
-        plumDeep,
+        zones: [
+          [
+            readColor("--grid-top-1", [11, 18, 32]),
+            readColor("--grid-top-2", [14, 26, 46]),
+            readColor("--grid-top-3", [18, 35, 61]),
+            readColor("--grid-top-4", [22, 48, 79]),
+          ],
+          [
+            readColor("--grid-mid-1", [10, 10, 12]),
+            readColor("--grid-mid-2", [15, 13, 14]),
+            readColor("--grid-mid-3", [20, 16, 14]),
+            readColor("--grid-mid-4", [26, 19, 16]),
+          ],
+          [
+            readColor("--grid-bottom-1", [31, 22, 11]),
+            readColor("--grid-bottom-2", [43, 29, 11]),
+            readColor("--grid-bottom-3", [58, 40, 14]),
+            readColor("--grid-bottom-4", [74, 52, 18]),
+          ],
+        ],
+        hover: [
+          readColor("--grid-hover-top", [91, 168, 255]),
+          readColor("--grid-hover-mid", [232, 201, 138]),
+          readColor("--grid-hover-bottom", [212, 175, 90]),
+        ],
+        gridLine: styles.getPropertyValue("--grid-line-color").trim()
+          || "rgba(255, 255, 255, 0.04)",
       };
     };
 
@@ -120,23 +227,14 @@ export default function InteractiveGrid({
     let cols = 0;
     let rows = 0;
     let intensities = new Float32Array(0);
+    let targets = new Float32Array(0);
 
     let isInView = false;
     let rafId = null;
     let lastFrameTime = 0;
-    let scrollDirty = true;
-    let scrollProgress = 0.45;
 
     let lastPointerCol = -1;
     let lastPointerRow = -1;
-
-    const computeScrollProgress = () => {
-      const rect = container.getBoundingClientRect();
-      const total = window.innerHeight + rect.height;
-      if (total <= 0) return 0.5;
-      const raw = (window.innerHeight - rect.top) / total;
-      return Math.max(0, Math.min(1, raw));
-    };
 
     const resizeCanvas = () => {
       const rect = container.getBoundingClientRect();
@@ -156,142 +254,97 @@ export default function InteractiveGrid({
         cols = nextCols;
         rows = nextRows;
         intensities = new Float32Array(cols * rows);
+        targets = new Float32Array(cols * rows);
       }
 
       palette = readPalette();
-      scrollProgress = prefersReducedMotion ? 0.5 : computeScrollProgress();
-      draw(scrollProgress);
+      draw();
     };
 
     const boostCell = (c, r, amount) => {
       if (c < 0 || r < 0 || c >= cols || r >= rows) return;
       const idx = r * cols + c;
-      if (amount > intensities[idx]) {
-        intensities[idx] = amount;
+      if (amount > targets[idx]) {
+        targets[idx] = amount;
       }
     };
 
     const stampHoverAt = (col, row) => {
       boostCell(col, row, 1);
-      // Orthogonal neighbors (dimmer)
-      boostCell(col - 1, row, 0.42);
-      boostCell(col + 1, row, 0.42);
-      boostCell(col, row - 1, 0.42);
-      boostCell(col, row + 1, 0.42);
-      // Diagonal neighbors (subtle)
-      boostCell(col - 1, row - 1, 0.2);
-      boostCell(col + 1, row - 1, 0.2);
-      boostCell(col - 1, row + 1, 0.2);
-      boostCell(col + 1, row + 1, 0.2);
+      for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
+        for (let colOffset = -1; colOffset <= 1; colOffset += 1) {
+          if (colOffset !== 0 || rowOffset !== 0) {
+            boostCell(col + colOffset, row + rowOffset, 0.4);
+          }
+        }
+      }
     };
 
-    const draw = (progress) => {
+    const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      // Diagonal wave sweep position driven by scroll progress (forms down, un-forms up)
-      const waveCenter = progress * 1.38 - 0.19;
-      const waveWidth = 0.24;
-
-      // 1. Fill scroll-pattern cells & hover trail cells
       for (let r = 0; r < rows; r += 1) {
+        const rowProgress = rows > 1 ? r / (rows - 1) : 0;
+        const rowOpacity = edgeOpacity(r, rows);
+        const zone = zoneForProgress(rowProgress);
         const y = r * cellSize;
-        const normY = rows > 1 ? r / (rows - 1) : 0.5;
 
         for (let c = 0; c < cols; c += 1) {
           const x = c * cellSize;
-          const normX = cols > 1 ? c / (cols - 1) : 0.5;
+          const cellWidth = Math.min(cellSize, width - x);
+          const cellHeight = Math.min(cellSize, height - y);
+          const seed = cellHash(c, r);
+          const shadeOffset = (seed * 2 - 1) * 0.35;
+          const baseColor = colorForProgress(rowProgress, shadeOffset, palette.zones, rows);
+          const cellIndex = r * cols + c;
 
-          // Diagonal coordinate across the grid
-          const diag = normX * 0.62 + normY * 0.38;
-          const dist = Math.abs(diag - waveCenter);
-          const waveEnvelope = Math.exp(-(dist * dist) / (2 * waveWidth * waveWidth));
+          ctx.globalAlpha = rowOpacity;
+          ctx.fillStyle = rgbString(baseColor);
+          ctx.fillRect(x, y, cellWidth, cellHeight);
 
-          const h = cellHash(c, r);
-          const harmonic = 0.5 + 0.5 * Math.sin(c * 0.65 - r * 0.45 + progress * 5.2);
-          const scrollSignal = waveEnvelope * (0.35 + 0.65 * harmonic);
-
-          // Select palette tint deterministically per cell
-          if (scrollSignal > 0.14 && h > 0.22) {
-            let cellRgb;
-            let maxAlpha;
-
-            if (h > 0.85) {
-              cellRgb = palette.accent;
-              maxAlpha = 0.34;
-            } else if (h > 0.68) {
-              cellRgb = palette.accentSoft;
-              maxAlpha = 0.24;
-            } else if (h > 0.52) {
-              cellRgb = palette.plumTint;
-              maxAlpha = 0.32;
-            } else if (h > 0.36) {
-              cellRgb = palette.plum;
-              maxAlpha = 0.42;
-            } else {
-              cellRgb = palette.plumDeep;
-              maxAlpha = 0.52;
-            }
-
-            const alpha = Math.min(maxAlpha, scrollSignal * maxAlpha);
-            ctx.fillStyle = rgbaString(cellRgb, alpha);
-            ctx.fillRect(x + 1, y + 1, cellSize - 1, cellSize - 1);
-          }
-
-          // Hover trail overlay (desktop pointer)
-          const hoverVal = intensities[r * cols + c];
-          if (hoverVal > 0.005) {
-            const eased = hoverVal * hoverVal * (3 - 2 * hoverVal);
-            ctx.fillStyle = rgbaString(palette.accent, eased * 0.62);
-            ctx.fillRect(x + 1, y + 1, cellSize - 1, cellSize - 1);
+          const hoverIntensity = intensities[cellIndex];
+          if (hoverIntensity > 0.005) {
+            const hoverOpacity = HOVER_OPACITY_BY_ZONE[zone];
+            ctx.globalAlpha = rowOpacity * hoverIntensity * hoverOpacity;
+            ctx.fillStyle = rgbString(palette.hover[zone]);
+            ctx.fillRect(x, y, cellWidth, cellHeight);
           }
         }
       }
 
-      // 2. Light 8x8 subdivisions inside each grid cell
-      const subcellSize = cellSize / SUBCELL_DIVISIONS;
-      ctx.strokeStyle = gridLine;
-      ctx.lineWidth = 0.5;
-      ctx.beginPath();
-
-      for (let c = 1; c < cols * SUBCELL_DIVISIONS; c += 1) {
-        if (c % SUBCELL_DIVISIONS === 0) continue;
-        const lineX = Math.floor(c * subcellSize) + 0.5;
-        if (lineX <= width) {
-          ctx.moveTo(lineX, 0);
-          ctx.lineTo(lineX, height);
-        }
-      }
-
-      for (let r = 1; r < rows * SUBCELL_DIVISIONS; r += 1) {
-        if (r % SUBCELL_DIVISIONS === 0) continue;
-        const lineY = Math.floor(r * subcellSize) + 0.5;
-        if (lineY <= height) {
-          ctx.moveTo(0, lineY);
-          ctx.lineTo(width, lineY);
-        }
-      }
-
-      ctx.stroke();
-
-      // 3. Crisp 1px low-opacity grid lines
-      ctx.strokeStyle = majorGridLine;
+      ctx.strokeStyle = palette.gridLine;
       ctx.lineWidth = 1;
-      ctx.beginPath();
 
-      for (let c = 0; c <= cols; c += 1) {
-        const lineX = Math.floor(c * cellSize) + 0.5;
-        ctx.moveTo(lineX, 0);
-        ctx.lineTo(lineX, height);
+      for (let r = 0; r < rows; r += 1) {
+        const opacity = edgeOpacity(r, rows);
+        if (opacity <= 0) continue;
+
+        const y = r * cellSize;
+        const rowHeight = Math.min(cellSize, height - y);
+        ctx.globalAlpha = opacity;
+        ctx.beginPath();
+        for (let c = 0; c <= cols; c += 1) {
+          const x = Math.min(c * cellSize, width) + 0.5;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + rowHeight);
+        }
+        ctx.stroke();
       }
 
-      for (let r = 0; r <= rows; r += 1) {
-        const lineY = Math.floor(r * cellSize) + 0.5;
-        ctx.moveTo(0, lineY);
-        ctx.lineTo(width, lineY);
+      for (let r = 1; r < rows; r += 1) {
+        const opacity = Math.min(edgeOpacity(r - 1, rows), edgeOpacity(r, rows));
+        if (opacity <= 0) continue;
+
+        const y = r * cellSize + 0.5;
+        ctx.globalAlpha = opacity;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
       }
 
-      ctx.stroke();
+      ctx.globalAlpha = 1;
     };
 
     const stopLoop = () => {
@@ -311,29 +364,26 @@ export default function InteractiveGrid({
       const dt = lastFrameTime ? Math.min(64, now - lastFrameTime) : 16;
       lastFrameTime = now;
 
-      let anyCellAlive = false;
-      const decayStep = dt / DECAY_MS;
+      let anyCellAnimating = false;
 
       for (let i = 0; i < intensities.length; i += 1) {
-        if (intensities[i] > 0) {
-          const next = intensities[i] - decayStep;
-          if (next > 0.004) {
-            intensities[i] = next;
-            anyCellAlive = true;
-          } else {
-            intensities[i] = 0;
-          }
+        const current = intensities[i];
+        const target = targets[i];
+
+        if (Math.abs(target - current) > 0.004) {
+          const duration = target > current ? HOVER_IN_MS / 3 : HOVER_OUT_MS / 3;
+          const amount = 1 - Math.exp(-dt / duration);
+          const next = current + (target - current) * amount;
+          intensities[i] = Math.abs(target - next) <= 0.004 ? target : next;
+          anyCellAnimating = true;
+        } else {
+          intensities[i] = target;
         }
       }
 
-      if (scrollDirty) {
-        scrollProgress = computeScrollProgress();
-        scrollDirty = false;
-      }
+      draw();
 
-      draw(scrollProgress);
-
-      if (anyCellAlive || scrollDirty) {
+      if (anyCellAnimating) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         stopLoop();
@@ -348,31 +398,33 @@ export default function InteractiveGrid({
       }
     };
 
-    const handleScroll = () => {
-      if (!isInView || prefersReducedMotion) return;
-      scrollDirty = true;
-      scheduleRender();
-    };
-
     const handlePointerMove = (event) => {
       if (prefersReducedMotion || isTouchOnly || event.pointerType === "touch") return;
       if (!isInView || cols <= 0 || rows <= 0) return;
 
       if (event.target instanceof Element && event.target.closest(".landing-grid-cutout")) {
+        targets.fill(0);
         lastPointerCol = -1;
         lastPointerRow = -1;
+        scheduleRender();
         return;
       }
 
       const rect = canvas.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        targets.fill(0);
+        lastPointerCol = -1;
+        lastPointerRow = -1;
+        scheduleRender();
+        return;
+      }
 
       const col = Math.floor(x / cellSize);
       const row = Math.floor(y / cellSize);
+      targets.fill(0);
 
-      // Interpolate along fast pointer movements so trails don't skip cells
       if (lastPointerCol >= 0 && lastPointerRow >= 0) {
         const dx = col - lastPointerCol;
         const dy = row - lastPointerRow;
@@ -398,6 +450,8 @@ export default function InteractiveGrid({
     const handlePointerLeave = () => {
       lastPointerCol = -1;
       lastPointerRow = -1;
+      targets.fill(0);
+      scheduleRender();
     };
 
     const handleMotionChange = (event) => {
@@ -405,12 +459,10 @@ export default function InteractiveGrid({
       if (!isInitialized) return;
       if (prefersReducedMotion) {
         stopLoop();
-        unbindScroll();
         intensities.fill(0);
-        draw(0.5);
+        targets.fill(0);
+        draw();
       } else if (isInView) {
-        bindScroll();
-        scrollDirty = true;
         scheduleRender();
       }
     };
@@ -420,30 +472,17 @@ export default function InteractiveGrid({
       if (isTouchOnly) {
         lastPointerCol = -1;
         lastPointerRow = -1;
+        targets.fill(0);
+        scheduleRender();
       }
     };
 
     let isInitialized = false;
-    let scrollBound = false;
 
     const resizeObserver = new ResizeObserver(() => {
       if (!isInitialized) return;
       resizeCanvas();
     });
-
-    const bindScroll = () => {
-      if (!scrollBound) {
-        window.addEventListener("scroll", handleScroll, { passive: true });
-        scrollBound = true;
-      }
-    };
-
-    const unbindScroll = () => {
-      if (scrollBound) {
-        window.removeEventListener("scroll", handleScroll);
-        scrollBound = false;
-      }
-    };
 
     const initCanvas = () => {
       if (isInitialized) return;
@@ -463,15 +502,13 @@ export default function InteractiveGrid({
             initCanvas();
           }
           if (prefersReducedMotion) {
-            draw(0.5);
+            draw();
           } else {
-            bindScroll();
-            scrollDirty = true;
             scheduleRender();
           }
         } else {
+          targets.fill(0);
           stopLoop();
-          unbindScroll();
         }
       },
       { rootMargin: "220px 0px", threshold: 0 }
@@ -483,7 +520,6 @@ export default function InteractiveGrid({
 
     return () => {
       stopLoop();
-      unbindScroll();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       container.removeEventListener("pointermove", handlePointerMove);
@@ -501,7 +537,6 @@ export default function InteractiveGrid({
       className={`landing-interactive-grid${className ? ` ${className}` : ""}`}
     >
       <canvas ref={canvasRef} className="landing-interactive-grid__canvas" aria-hidden="true" />
-      <div className="landing-interactive-grid__vignette" aria-hidden="true" />
       <div className="landing-interactive-grid__content">{children}</div>
     </section>
   );
