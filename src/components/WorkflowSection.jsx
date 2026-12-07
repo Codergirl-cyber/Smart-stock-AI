@@ -124,7 +124,7 @@ export default function WorkflowSection() {
                     <span className="landing-workflow-step__num">{item.step}</span>
                   </div>
 
-                  <div className="landing-workflow-step__card">
+                  <div className="landing-workflow-step__copy">
                     <h3 className="landing-h3">{item.title}</h3>
                     <p className="landing-muted landing-muted--sm">{item.desc}</p>
                   </div>

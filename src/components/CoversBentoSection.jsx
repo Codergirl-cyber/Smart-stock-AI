@@ -37,7 +37,7 @@ function BentoCard({ title, description, spanClass, variant, index, children }) 
 
   return (
     <motion.article
-      className={`landing-bento-card ${spanClass} landing-bento-card--${variant}`}
+      className={`landing-bento-item ${spanClass} landing-bento-item--${variant}`}
       initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -47,13 +47,11 @@ function BentoCard({ title, description, spanClass, variant, index, children }) 
           : { duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }
       }
     >
-      <div className="landing-bento-card__inner">
-        <div className="landing-bento-card__head">
-          <h3 className="landing-bento-card__title">{title}</h3>
-        </div>
-        <p className="landing-bento-card__desc">{description}</p>
-        <div className="landing-bento-card__visual">{children}</div>
+      <div className="landing-bento-item__copy">
+        <h3 className="landing-bento-item__title">{title}</h3>
+        <p className="landing-bento-item__desc">{description}</p>
       </div>
+      <div className={`landing-bento-card landing-bento-card--${variant}`}>{children}</div>
     </motion.article>
   );
 }
@@ -126,7 +124,7 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Dashboard"
           description="See sales momentum, active orders, and store health at a glance."
-          spanClass="landing-bento-card--span-7"
+          spanClass="landing-bento-item--span-7"
           variant="dashboard"
           index={0}
         >
@@ -136,7 +134,7 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Products + stock"
           description="Keep catalog items organized and spot low stock before you sell out."
-          spanClass="landing-bento-card--span-5"
+          spanClass="landing-bento-item--span-5"
           variant="stock"
           index={1}
         >
@@ -157,7 +155,7 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Orders + status tracking"
           description="Follow every sale from new DM checkout to packed and delivered."
-          spanClass="landing-bento-card--span-4"
+          spanClass="landing-bento-item--span-4"
           variant="compact"
           index={2}
         >
@@ -177,7 +175,7 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Customers + repeat buyers"
           description="Spot loyal shoppers and view purchase history without switching tabs."
-          spanClass="landing-bento-card--span-4"
+          spanClass="landing-bento-item--span-4"
           variant="compact"
           index={3}
         >
@@ -198,7 +196,7 @@ export default function CoversBentoSection() {
         <BentoCard
           title="Transactions + notes"
           description="Follow payment status and keep seller context attached to every payout."
-          spanClass="landing-bento-card--span-4"
+          spanClass="landing-bento-item--span-4"
           variant="compact"
           index={4}
         >
